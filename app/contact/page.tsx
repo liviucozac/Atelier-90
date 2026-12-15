@@ -41,7 +41,7 @@ export default function Contact() {
       </Reveal>
 
       <Reveal delay={0.1}>
-        <div className="rounded-[2rem] bg-white p-7 md:p-10 shadow-xl shadow-graphite/5">
+        <div className="rounded-[2rem] bg-surface p-7 md:p-10 shadow-xl shadow-graphite/5">
           <h2 className="font-display text-2xl">Programează o vizită</h2>
           <div className="mt-5 grid grid-cols-6 gap-2">
             {days.map((d, i) => (

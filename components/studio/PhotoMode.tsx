@@ -398,7 +398,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
               {busy >= 0 && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-graphite/45 backdrop-blur-[2px] flex items-center justify-center">
                   <motion.div className="absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-white/40 to-transparent" animate={{ top: ["-10%", "100%"] }} transition={{ repeat: Infinity, duration: 1.4, ease: "linear" }} />
-                  <motion.p key={busy} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative rounded-full bg-white px-5 py-2.5 text-sm font-medium shadow-xl">
+                  <motion.p key={busy} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative rounded-full bg-surface px-5 py-2.5 text-sm font-medium shadow-xl">
                     ✦ {STEPS[busy]}
                   </motion.p>
                 </motion.div>
@@ -429,7 +429,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
       </div>
 
       {/* panel */}
-      <div className="rounded-[1.75rem] bg-white p-5 shadow-xl shadow-graphite/5 space-y-6 self-start">
+      <div className="rounded-[1.75rem] bg-surface p-5 shadow-xl shadow-graphite/5 space-y-6 self-start">
         <div>
           <p className="text-xs uppercase tracking-[0.15em] text-muted">1 · Fotografia</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -521,7 +521,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
                   </select>
                   {placeWhat === "photo" && (
                     <div className="space-y-2">
-                      <label className="flex items-center gap-3 rounded-xl border-2 border-dashed border-graphite/20 bg-white px-3 py-2 cursor-pointer hover:border-brick">
+                      <label className="flex items-center gap-3 rounded-xl border-2 border-dashed border-graphite/20 bg-surface px-3 py-2 cursor-pointer hover:border-brick">
                         {product ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={product.url} alt="" className="w-12 h-12 rounded-lg object-contain bg-lime" />
@@ -648,10 +648,10 @@ function CompareView({ before, after, painted }: { before: Pic; after: Pic; pain
         <Picture pic={before} />
       </svg>
       <div className="absolute inset-y-0 w-0.5 bg-white shadow pointer-events-none" style={{ left: `${v}%` }}>
-        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-sm">⇆</div>
+        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-sm text-night">⇆</div>
       </div>
       <span className="absolute top-4 left-4 rounded-full bg-graphite/80 text-lime text-xs px-3 py-1">Înainte</span>
-      <span className="absolute top-4 right-4 rounded-full bg-white/90 text-xs px-3 py-1">După</span>
+      <span className="absolute top-4 right-4 rounded-full bg-surface/90 text-xs px-3 py-1">După</span>
       <input type="range" min={0} max={100} value={v} onChange={(e) => setV(+e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" aria-label="Compară" />
     </div>
   );

@@ -57,7 +57,7 @@ export default function Oferta() {
             const on = sel[w.id] != null;
             return (
               <Reveal key={w.id} delay={i * 0.04}>
-                <div className={`rounded-2xl border-2 p-5 transition-all ${on ? "border-brick bg-white shadow-lg shadow-graphite/5" : "border-transparent bg-stone/60"}`}>
+                <div className={`rounded-2xl border-2 p-5 transition-all ${on ? "border-brick bg-surface shadow-lg shadow-graphite/5" : "border-transparent bg-stone/60"}`}>
                   <button onClick={() => toggle(w.id, w.def)} className="w-full flex items-center gap-4 text-left">
                     <span className={`w-6 h-6 rounded-md border-2 flex items-center justify-center text-sm ${on ? "bg-brick border-brick text-white" : "border-graphite/25"}`}>
                       {on && "✓"}
@@ -95,14 +95,14 @@ export default function Oferta() {
         </div>
 
         <div className="lg:sticky lg:top-28 space-y-5">
-          <div className="rounded-[2rem] bg-graphite text-lime p-8">
-            <p className="text-xs uppercase tracking-[0.2em] text-lime/50">Estimare manoperă</p>
+          <div className="rounded-[2rem] bg-night text-day p-8 ring-1 ring-line">
+            <p className="text-xs uppercase tracking-[0.2em] text-day/50">Estimare manoperă</p>
             <motion.p key={`${total.a}-${total.b}`} initial={{ opacity: 0.4, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 font-display text-4xl md:text-5xl leading-tight">
               {total.b === 0 ? "—" : `${lei(total.a)} – ${lei(total.b)}`}
             </motion.p>
-            <p className="mt-4 text-sm text-lime/60">Orientativ, fără materiale și TVA. Prețul final depinde de starea suprafețelor.</p>
+            <p className="mt-4 text-sm text-day/60">Orientativ, fără materiale și TVA. Prețul final depinde de starea suprafețelor.</p>
           </div>
-          <div className="rounded-[2rem] bg-white p-8 shadow-xl shadow-graphite/5">
+          <div className="rounded-[2rem] bg-surface p-8 shadow-xl shadow-graphite/5">
             <h2 className="font-display text-2xl">Vreau oferta exactă</h2>
             <LeadForm source="Calculator ofertă" extra={summary} cta="Trimite cererea" compact />
           </div>

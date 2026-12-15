@@ -37,6 +37,20 @@ The level's bubble is the only accent colour.
 Ratio guide: ~70 % lime/stone, ~20 % graphite, ≤10 % brick + olive + ochre.
 Text on lime: graphite (AAA) or muted (AA). White text only on graphite or brick.
 
+### Dark mode
+Same token names, night values (set on `html.dark` in `app/globals.css`); toggle ☀/☾ in the header, remembered per visitor, first visit follows the device setting.
+
+| Token | Light | Dark |
+|---|---|---|
+| `lime` (background) | `#F2EEE6` | `#141311` |
+| `stone` | `#E4DCCF` | `#24221F` |
+| `surface` (cards) | `#FFFFFF` | `#1C1B19` |
+| `graphite` (text) | `#1F1E1C` | `#EEE8DD` |
+| `muted` | `#6E675D` | `#A49B8E` |
+| `line` | `#D6CDBF` | `#37332E` |
+| `brick` | `#B4562F` | `#C4653B` |
+| `night` / `day` | `#1F1E1C` / `#F2EEE6` | same — for always-dark blocks (footer, totals) |
+
 ## 3. Typography
 
 - **Display:** Fraunces (variable serif) — headings, numbers, the logo. Italic for one emphasised word per headline, in brick.

@@ -9,6 +9,7 @@ import { buildRoom, outwardNormal, polygonArea, pointInPolygon, wallLength, type
 import { getProduct } from "@/lib/catalog";
 import { tileTexture } from "@/lib/textures";
 import { FurnitureModel } from "./FurnitureModels";
+import { useTheme } from "@/lib/theme";
 
 const T = 0.12; // wall thickness, metres
 const CLAY = new THREE.Color("#b4562f");
@@ -342,6 +343,7 @@ export default function Scene() {
   const dims = useRoom((s) => s.dims);
   const narrow = typeof window !== "undefined" && window.innerWidth < 640;
   const span = (Math.max(dims.width, dims.depth, 300) / 100) * (narrow ? 1.55 : 1);
+  const { dark } = useTheme();
 
   return (
     <Canvas
@@ -350,8 +352,8 @@ export default function Scene() {
       camera={{ position: [span * 0.9, span * 1.1, span * 1.25], fov: 42 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}
     >
-      <color attach="background" args={["#e9e2d6"]} />
-      <hemisphereLight args={["#fff7ea", "#b9a88f", 0.95]} />
+      <color attach="background" args={[dark ? "#191816" : "#e9e2d6"]} />
+      <hemisphereLight args={["#fff7ea", "#b9a88f", dark ? 0.8 : 0.95]} />
       <directionalLight
         position={[4, 8, 5]}
         intensity={1.5}

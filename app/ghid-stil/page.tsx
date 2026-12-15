@@ -29,7 +29,7 @@ export default function StyleGuide() {
       <section>
         <h2 className="font-display text-3xl">Logo</h2>
         <div className="mt-6 grid md:grid-cols-3 gap-4">
-          <div className="rounded-2xl bg-white p-10 flex items-center justify-center"><Logo /></div>
+          <div className="rounded-2xl bg-surface p-10 flex items-center justify-center"><Logo /></div>
           <div className="rounded-2xl bg-graphite p-10 flex items-center justify-center"><Logo light /></div>
           <div className="rounded-2xl bg-stone p-10 flex items-center justify-center gap-6 text-graphite">
             <LogoMark className="w-20 h-20" />
@@ -46,7 +46,7 @@ export default function StyleGuide() {
         <h2 className="font-display text-3xl">Culori</h2>
         <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
           {colors.map(([t, hex, name, use]) => (
-            <div key={t} className="rounded-2xl overflow-hidden bg-white shadow-sm">
+            <div key={t} className="rounded-2xl overflow-hidden bg-surface shadow-sm">
               <div className="h-24 border-b border-line" style={{ background: hex }} />
               <div className="p-4 text-sm">
                 <p className="font-medium">{name} <span className="text-muted">· {t}</span></p>
@@ -61,12 +61,12 @@ export default function StyleGuide() {
       <section>
         <h2 className="font-display text-3xl">Tipografie</h2>
         <div className="mt-6 grid md:grid-cols-2 gap-6">
-          <div className="rounded-2xl bg-white p-8">
+          <div className="rounded-2xl bg-surface p-8">
             <p className="eyebrow">Fraunces · titluri</p>
             <p className="mt-4 font-display text-6xl leading-none">Aa Ăă Țț</p>
             <p className="mt-4 font-display text-3xl">Vezi camera <em className="text-brick">terminată</em>.</p>
           </div>
-          <div className="rounded-2xl bg-white p-8">
+          <div className="rounded-2xl bg-surface p-8">
             <p className="eyebrow">Manrope · text & interfață</p>
             <p className="mt-4 text-6xl leading-none font-semibold">Aa Șș 123</p>
             <p className="mt-4 text-lg text-muted">
@@ -78,7 +78,7 @@ export default function StyleGuide() {
 
       <section>
         <h2 className="font-display text-3xl">Componente</h2>
-        <div className="mt-6 rounded-2xl bg-white p-8 space-y-6">
+        <div className="mt-6 rounded-2xl bg-surface p-8 space-y-6">
           <div className="flex flex-wrap gap-3">
             <button className="btn-primary">Buton principal</button>
             <button className="btn-accent">Buton accent</button>

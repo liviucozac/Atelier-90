@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import Logo from "./brand/Logo";
+import ThemeToggle from "./ThemeToggle";
 
 const links = [
   { href: "/", label: "Acasă" },
@@ -65,14 +66,19 @@ export default function Nav() {
           })}
         </ul>
 
+        <ThemeToggle className="hidden lg:block ml-3" />
+
+        <div className="lg:hidden flex items-center gap-2">
+        <ThemeToggle />
         <button
           aria-label="Meniu"
           onClick={() => setOpen((o) => !o)}
-          className="lg:hidden relative w-10 h-10 flex flex-col items-center justify-center gap-1.5"
+          className="relative w-10 h-10 flex flex-col items-center justify-center gap-1.5"
         >
           <motion.span animate={open ? { rotate: 45, y: 4 } : { rotate: 0, y: 0 }} className="block w-6 h-0.5 bg-ink" />
           <motion.span animate={open ? { rotate: -45, y: -4 } : { rotate: 0, y: 0 }} className="block w-6 h-0.5 bg-ink" />
         </button>
+        </div>
       </nav>
 
       <AnimatePresence>

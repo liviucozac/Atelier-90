@@ -48,14 +48,14 @@ export default function Home() {
       </section>
 
       {/* STUDIO */}
-      <section className="bg-graphite text-lime relative overflow-hidden">
+      <section className="bg-night text-day relative overflow-hidden">
         <div className="mx-auto max-w-7xl px-5 md:px-8 py-24">
           <Reveal className="max-w-2xl">
             <p className="eyebrow">Studio 3D · gratuit</p>
             <h2 className="mt-4 font-display text-4xl md:text-5xl leading-tight">
               Ca în The Sims. Doar că mobila chiar ajunge.
             </h2>
-            <p className="mt-5 text-lime/70 text-lg">
+            <p className="mt-5 text-day/70 text-lg">
               Construiește camera de la zero sau pornește de la o poză. Tu alegi, noi construim.
             </p>
           </Reveal>
@@ -66,17 +66,17 @@ export default function Home() {
               { n: "3", t: "Vezi costul", d: "Calculatorul numără plăcile, pachetele de parchet și litrii de vopsea, plus 10% pentru tăieturi." },
             ].map((c, i) => (
               <Reveal key={c.n} delay={i * 0.1}>
-                <div className="h-full rounded-2xl bg-lime/5 border border-lime/10 p-7 hover:bg-lime/10 transition-colors">
+                <div className="h-full rounded-2xl bg-day/5 border border-day/10 p-7 hover:bg-day/10 transition-colors">
                   <span className="font-display text-5xl text-brick">{c.n}</span>
                   <h3 className="mt-4 font-display text-2xl">{c.t}</h3>
-                  <p className="mt-3 text-lime/65 leading-relaxed">{c.d}</p>
+                  <p className="mt-3 text-day/65 leading-relaxed">{c.d}</p>
                 </div>
               </Reveal>
             ))}
           </div>
           <Reveal className="mt-12 flex flex-wrap gap-3">
             <Link href="/studio" className="btn-accent">Încearcă Studio 3D</Link>
-            <Link href="/studio?mod=poza" className="inline-flex items-center rounded-full border border-lime/25 px-7 py-4 font-medium hover:bg-lime hover:text-graphite transition-colors">
+            <Link href="/studio?mod=poza" className="inline-flex items-center rounded-full border border-day/25 px-7 py-4 font-medium hover:bg-day hover:text-night transition-colors">
               Golește o cameră din poză, cu AI
             </Link>
           </Reveal>
@@ -92,7 +92,7 @@ export default function Home() {
         <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {services.map((s, i) => (
             <Reveal key={s.slug} delay={(i % 3) * 0.08}>
-              <Link href={`/servicii#${s.slug}`} className="group block h-full rounded-2xl bg-stone/60 overflow-hidden hover:bg-white hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+              <Link href={`/servicii#${s.slug}`} className="group block h-full rounded-2xl bg-stone/60 overflow-hidden hover:bg-surface hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
                 <div className="aspect-[16/9] overflow-hidden">
                   <RoomArt palette={s.p} variant={s.v} className="w-full h-full group-hover:scale-105 transition-transform duration-700" />
                 </div>
@@ -159,7 +159,7 @@ export default function Home() {
           </div>
           <div className="flex flex-wrap md:justify-end gap-3">
             <Link href="/oferta" className="rounded-full bg-graphite px-7 py-4 font-medium hover:bg-lime hover:text-graphite transition-colors">Calculează oferta</Link>
-            <Link href="/contact" className="rounded-full border border-white/40 px-7 py-4 font-medium hover:bg-white hover:text-graphite transition-colors">Contact</Link>
+            <Link href="/contact" className="rounded-full border border-white/40 px-7 py-4 font-medium hover:bg-surface hover:text-graphite transition-colors">Contact</Link>
           </div>
         </Reveal>
       </section>

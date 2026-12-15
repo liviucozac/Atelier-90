@@ -16,6 +16,9 @@
   --color-olive: #6e7656;     /* Măslin — secondary accent, success */
   --color-ochre: #d9a441;     /* Ocru — highlights, badges */
   --color-line: #d6cdbf;      /* Borders on light backgrounds */
+  --color-surface: #ffffff;   /* Cards, panels, inputs */
+  --color-night: #1f1e1c;     /* Always-dark sections (footer) — same in both themes */
+  --color-day: #f2eee6;       /* Text on always-dark sections */
 
   /* Aliases used inside Studio 3D components (same values) */
   --color-cream: #f2eee6;
@@ -35,9 +38,35 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
 }
 
+/* ---------- Dark mode: same token names, night values ----------
+   Toggled by the .dark class on <html> (ThemeToggle). Components use tokens,
+   so nothing else needs dark: variants. */
+html.dark {
+  color-scheme: dark;
+  --color-lime: #141311;
+  --color-stone: #24221f;
+  --color-graphite: #eee8dd;
+  --color-muted: #a49b8e;
+  --color-line: #37332e;
+  --color-surface: #1c1b19;
+  --color-brick: #c4653b;
+  --color-brick-dark: #a24f2b;
+  --color-olive: #8c9672;
+  --color-cream: #141311;
+  --color-sand: #24221f;
+  --color-ink: #eee8dd;
+  --color-clay: #c4653b;
+  --color-clay-dark: #a24f2b;
+  --color-sage: #8c9672;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 body {
+  transition: background-color 0.35s, color 0.35s;
   background: var(--color-lime);
   color: var(--color-graphite);
   font-family: var(--font-sans);

@@ -22,12 +22,12 @@ export default function BeforeAfter({
         {before}
       </div>
       <div className="absolute inset-y-0 w-0.5 bg-white shadow pointer-events-none" style={{ left: `${v}%` }}>
-        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-sm text-graphite">
+        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-sm text-night">
           ⇆
         </div>
       </div>
-      <span className="absolute top-3 left-3 rounded-full bg-graphite/80 text-lime text-[11px] px-2.5 py-1 pointer-events-none">Înainte</span>
-      <span className="absolute top-3 right-3 rounded-full bg-white/90 text-graphite text-[11px] px-2.5 py-1 pointer-events-none">După</span>
+      <span className="absolute top-3 left-3 rounded-full bg-night/80 text-day text-[11px] px-2.5 py-1 pointer-events-none">Înainte</span>
+      <span className="absolute top-3 right-3 rounded-full bg-white/90 text-night text-[11px] px-2.5 py-1 pointer-events-none">După</span>
       <input
         type="range"
         min={0}

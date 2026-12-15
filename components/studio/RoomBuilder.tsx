@@ -69,7 +69,7 @@ function Swatches({ value, onPick }: { value: string; onPick: (c: string) => voi
           />
         ))}
       </div>
-      <label className="mt-2.5 flex items-center gap-3 rounded-xl border border-graphite/10 bg-white px-3 py-2 cursor-pointer">
+      <label className="mt-2.5 flex items-center gap-3 rounded-xl border border-graphite/10 bg-surface px-3 py-2 cursor-pointer">
         <span className="relative w-7 h-7 rounded-full overflow-hidden border border-graphite/10" style={{ background: value }}>
           <input type="color" value={value} onChange={(e) => onPick(e.target.value)} className="absolute inset-0 opacity-0 cursor-pointer" />
         </span>
@@ -163,7 +163,7 @@ function CustomTile({ onDone }: { onDone: (m: Material) => void }) {
             <img src={img} alt="" className="w-16 h-16 rounded-lg object-cover" />
             <input name="name" placeholder="Nume (ex: Faianță Arabesque)" className="field !mt-0 !py-2 text-sm" />
           </div>
-          <div className="flex rounded-full bg-white p-1 text-xs">
+          <div className="flex rounded-full bg-surface p-1 text-xs">
             {([["wall-tile", "Perete"], ["floor-tile", "Pardoseală"], ["parquet", "Parchet"]] as const).map(([k, l]) => (
               <button type="button" key={k} onClick={() => setKind(k)} className={`flex-1 rounded-full py-1.5 ${kind === k ? "bg-graphite text-lime" : ""}`}>{l}</button>
             ))}
@@ -260,20 +260,20 @@ export default function RoomBuilder() {
         <Scene />
 
         <div className="absolute top-4 left-4 right-4 flex flex-wrap gap-2 pointer-events-none">
-          <span className="rounded-full bg-white/90 backdrop-blur px-3 py-1.5 text-xs font-medium">
+          <span className="rounded-full bg-surface/90 backdrop-blur px-3 py-1.5 text-xs font-medium">
             {info.label} · {area.toFixed(1).replace(".", ",")} m²
           </span>
           <motion.span key={Math.round(cost.materials)} initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="rounded-full bg-graphite text-lime px-3 py-1.5 text-xs font-medium">
             Materiale ≈ {lei(cost.materials)}
           </motion.span>
-          <span className="rounded-full bg-white/80 backdrop-blur px-3 py-1.5 text-xs text-muted hidden xl:inline">
+          <span className="rounded-full bg-surface/80 backdrop-blur px-3 py-1.5 text-xs text-muted hidden xl:inline">
             Trage = rotește · scroll = zoom · click pe perete = finisaj · trage obiectele unde vrei
           </span>
         </div>
 
         <div className="absolute bottom-4 right-4 flex flex-wrap justify-end gap-2">
-          <button onClick={() => s.setPlanOpen(true)} className="rounded-full bg-white/90 backdrop-blur px-4 py-2 text-sm hover:bg-white">✎ Plan</button>
-          <button onClick={download} className="rounded-full bg-white/90 backdrop-blur px-4 py-2 text-sm hover:bg-white">Imagine</button>
+          <button onClick={() => s.setPlanOpen(true)} className="rounded-full bg-surface/90 backdrop-blur px-4 py-2 text-sm hover:bg-surface">✎ Plan</button>
+          <button onClick={download} className="rounded-full bg-surface/90 backdrop-blur px-4 py-2 text-sm hover:bg-surface">Imagine</button>
           <button onClick={pdf} disabled={pdfBusy} className="rounded-full bg-graphite text-lime px-4 py-2 text-sm hover:bg-black disabled:opacity-60">{pdfBusy ? "Se creează…" : "⬇ PDF"}</button>
           <button
             onClick={() => { setLastShot(shot(900)); setSendOpen(true); }}
@@ -291,7 +291,7 @@ export default function RoomBuilder() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
-              className="absolute bottom-16 left-4 right-4 sm:right-auto sm:w-[22rem] max-h-[70%] overflow-y-auto rounded-2xl bg-white/95 backdrop-blur p-4 shadow-2xl"
+              className="absolute bottom-16 left-4 right-4 sm:right-auto sm:w-[22rem] max-h-[70%] overflow-y-auto rounded-2xl bg-surface/95 backdrop-blur p-4 shadow-2xl"
             >
               {selWall && (() => {
                 const f = wallFinish(s, selWall.id);
@@ -343,7 +343,7 @@ export default function RoomBuilder() {
                           <button onClick={() => s.updateItem(selItem.id, { rot: selItem.rot + 90 })} className="flex-1 rounded-full border border-graphite/15 py-2 text-sm hover:border-graphite">↻ 90°</button>
                         </>
                       )}
-                      <button onClick={() => s.removeItem(selItem.id)} className="flex-1 rounded-full bg-red-50 text-red-700 py-2 text-sm hover:bg-red-100">Șterge</button>
+                      <button onClick={() => s.removeItem(selItem.id)} className="flex-1 rounded-full bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 py-2 text-sm hover:bg-red-100">Șterge</button>
                     </div>
                     <div className="mt-3"><Label>Finisaj</Label></div>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -365,7 +365,7 @@ export default function RoomBuilder() {
       </div>
 
       {/* side panel */}
-      <div className="rounded-[1.75rem] bg-white p-5 shadow-xl shadow-graphite/5 lg:h-[76vh] lg:overflow-y-auto">
+      <div className="rounded-[1.75rem] bg-surface p-5 shadow-xl shadow-graphite/5 lg:h-[76vh] lg:overflow-y-auto">
         <div className="flex rounded-full bg-lime p-1">
           {tabs.map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={`relative flex-1 rounded-full py-2 text-sm font-medium ${tab === k ? "text-lime" : "text-graphite/70"}`}>
@@ -517,9 +517,9 @@ export default function RoomBuilder() {
                     </div>
                   ))}
                 </div>
-                <div className="rounded-2xl bg-graphite text-lime p-5">
-                  <div className="flex justify-between"><span className="text-lime/70 text-sm">Materiale</span><span className="font-display text-2xl">{lei(cost.materials)}</span></div>
-                  <div className="flex justify-between mt-1"><span className="text-lime/70 text-sm">Manoperă (estimare)</span><span className="text-sm">{lei(cost.labour.min)} – {lei(cost.labour.max)}</span></div>
+                <div className="rounded-2xl bg-night text-day p-5 ring-1 ring-line">
+                  <div className="flex justify-between"><span className="text-day/70 text-sm">Materiale</span><span className="font-display text-2xl">{lei(cost.materials)}</span></div>
+                  <div className="flex justify-between mt-1"><span className="text-day/70 text-sm">Manoperă (estimare)</span><span className="text-sm">{lei(cost.labour.min)} – {lei(cost.labour.max)}</span></div>
                 </div>
                 <p className="text-xs text-muted">Calcul orientativ. Nu scade ușile și ferestrele. Prețurile exacte le primești în ofertă.</p>
                 <div className="rounded-2xl border border-line">
@@ -558,7 +558,7 @@ export default function RoomBuilder() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[1.75rem] bg-white p-6 shadow-2xl"
+              className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-[1.75rem] bg-surface p-6 shadow-2xl"
             >
               <div className="flex items-start justify-between">
                 <div>

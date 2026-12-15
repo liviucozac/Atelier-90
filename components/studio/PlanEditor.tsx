@@ -115,15 +115,15 @@ export default function PlanEditor() {
 
   const gridLines = [];
   for (let x = view.x; x <= view.x + view.w; x += 50)
-    gridLines.push(<line key={`x${x}`} x1={x} y1={view.z} x2={x} y2={view.z + view.d} stroke="#1f1e1c" strokeOpacity={x % 100 === 0 ? 0.12 : 0.05} strokeWidth={scale} />);
+    gridLines.push(<line key={`x${x}`} x1={x} y1={view.z} x2={x} y2={view.z + view.d} stroke="currentColor" strokeOpacity={x % 100 === 0 ? 0.12 : 0.05} strokeWidth={scale} />);
   for (let z = view.z; z <= view.z + view.d; z += 50)
-    gridLines.push(<line key={`z${z}`} x1={view.x} y1={z} x2={view.x + view.w} y2={z} stroke="#1f1e1c" strokeOpacity={z % 100 === 0 ? 0.12 : 0.05} strokeWidth={scale} />);
+    gridLines.push(<line key={`z${z}`} x1={view.x} y1={z} x2={view.x + view.w} y2={z} stroke="currentColor" strokeOpacity={z % 100 === 0 ? 0.12 : 0.05} strokeWidth={scale} />);
 
   const poly = pts.map((p) => `${p.x},${p.z}`).join(" ");
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-30 bg-lime flex flex-col">
-      <div className="flex flex-wrap items-center gap-2 p-3 border-b border-line bg-white/70 backdrop-blur">
+      <div className="flex flex-wrap items-center gap-2 p-3 border-b border-line bg-surface/70 backdrop-blur">
         <p className="font-display text-lg mr-2">Planul camerei</p>
         <button onClick={() => { setPts([]); setClosed(false); setView(calcView([])); }} className="rounded-full bg-graphite text-lime px-4 py-1.5 text-sm">✎ Desenează de la zero</button>
         <span className="text-xs text-muted ml-1">sau pornește de la:</span>
@@ -139,7 +139,7 @@ export default function PlanEditor() {
         <svg
           ref={svg}
           viewBox={`${view.x} ${view.z} ${view.w} ${view.d}`}
-          className={`w-full h-full touch-none ${closed ? "" : "cursor-crosshair"}`}
+          className={`w-full h-full touch-none text-graphite ${closed ? "" : "cursor-crosshair"}`}
           onPointerMove={onMove}
           onPointerUp={() => setDragIdx(null)}
           onPointerLeave={() => setDragIdx(null)}
@@ -148,9 +148,9 @@ export default function PlanEditor() {
           {gridLines}
           {pts.length > 0 && (
             closed ? (
-              <polygon points={poly} fill="#b4562f" fillOpacity={0.08} stroke="#1f1e1c" strokeWidth={6 * scale} strokeLinejoin="round" />
+              <polygon points={poly} fill="#b4562f" fillOpacity={0.08} stroke="currentColor" strokeWidth={6 * scale} strokeLinejoin="round" />
             ) : (
-              <polyline points={poly} fill="none" stroke="#1f1e1c" strokeWidth={6 * scale} strokeLinejoin="round" />
+              <polyline points={poly} fill="none" stroke="currentColor" strokeWidth={6 * scale} strokeLinejoin="round" />
             )
           )}
           {!closed && hover && pts.length > 0 && (
@@ -171,8 +171,8 @@ export default function PlanEditor() {
             return (
               <g key={`w${i}`}>
                 <g onClick={(e) => { e.stopPropagation(); if (closed) setEditWall(i); }} className={closed ? "cursor-pointer" : ""}>
-                  <rect x={mx - 52 * scale} y={mz - 36 * scale} width={104 * scale} height={30 * scale} rx={15 * scale} fill="#fff" stroke="#d6cdbf" strokeWidth={scale} />
-                  <text x={mx} y={mz - 15 * scale} textAnchor="middle" fontSize={18 * scale} fill="#1f1e1c" fontWeight={600}>{fmtM(L)}</text>
+                  <rect x={mx - 52 * scale} y={mz - 36 * scale} width={104 * scale} height={30 * scale} rx={15 * scale} className="fill-surface stroke-line" strokeWidth={scale} />
+                  <text x={mx} y={mz - 15 * scale} textAnchor="middle" fontSize={18 * scale} fill="currentColor" fontWeight={600}>{fmtM(L)}</text>
                 </g>
                 {closed && (
                   <g
@@ -197,7 +197,7 @@ export default function PlanEditor() {
               cx={p.x}
               cy={p.z}
               r={(i === 0 && !closed ? 16 : 12) * scale}
-              fill={i === 0 && !closed ? "#b4562f" : "#fff"}
+              fill={i === 0 && !closed ? "#b4562f" : "var(--color-surface)"}
               stroke="#b4562f"
               strokeWidth={4 * scale}
               className={closed ? "cursor-move" : "cursor-pointer"}
@@ -216,7 +216,7 @@ export default function PlanEditor() {
         </svg>
 
         {/* hints */}
-        <div className="absolute left-3 bottom-3 right-3 sm:right-auto rounded-2xl bg-white/90 backdrop-blur px-4 py-3 text-sm shadow-lg max-w-md">
+        <div className="absolute left-3 bottom-3 right-3 sm:right-auto rounded-2xl bg-surface/90 backdrop-blur px-4 py-3 text-sm shadow-lg max-w-md">
           {closed ? (
             <p className="text-muted">
               <b className="text-graphite">Trage</b> de colțuri · <b className="text-graphite">click pe o lungime</b> ca s-o scrii exact ·{" "}
@@ -239,7 +239,7 @@ export default function PlanEditor() {
                 if (v > 20) setLength(editWall, v);
                 setEditWall(null);
               }}
-              className="rounded-2xl bg-white p-5 shadow-2xl w-72"
+              className="rounded-2xl bg-surface p-5 shadow-2xl w-72"
             >
               <p className="font-display text-xl">Perete {editWall + 1}</p>
               <label className="block mt-3 text-sm">
@@ -259,7 +259,7 @@ export default function PlanEditor() {
         )}
       </div>
 
-      <div className="flex items-center gap-3 p-3 border-t border-line bg-white/70 backdrop-blur">
+      <div className="flex items-center gap-3 p-3 border-t border-line bg-surface/70 backdrop-blur">
         <p className="text-sm">
           {pts.length} colțuri · <b>{area.toFixed(1).replace(".", ",")} m²</b>
         </p>

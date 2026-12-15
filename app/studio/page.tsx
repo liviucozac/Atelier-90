@@ -21,7 +21,7 @@ export default function Studio() {
           <h1 className="mt-3 font-display text-4xl md:text-6xl leading-tight">Proiectează-ți camera.</h1>
         </motion.div>
 
-        <div className="flex rounded-full bg-white p-1.5 shadow-lg shadow-ink/5 self-start md:self-auto">
+        <div className="flex rounded-full bg-surface p-1.5 shadow-lg shadow-ink/5 self-start md:self-auto">
           {([
             ["build", "Construiește camera", "Construiește"],
             ["photo", "Pornește de la o poză ✦ AI", "Din poză ✦ AI"],
