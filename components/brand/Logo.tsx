@@ -1,32 +1,18 @@
 // Sorin Radu — Amenajări Interioare
-// Mark: a doorway arch (the interior) holding an "SR" monogram, resting on a spirit-level line
-// (the craft). Works in one colour; accent bubble optional.
+// Mark: a room seen from above — four walls with an open door and its swing arc (the architect's
+// floor-plan symbol), "SR" inside. Works in one colour; the brick door swing is the only accent.
 
 export function LogoMark({ className = "", accent = true }: { className?: string; accent?: boolean }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <path
-        d="M12 56 V28 A20 20 0 0 1 52 28 V56"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
-      <text
-        x="32"
-        y="45"
-        textAnchor="middle"
-        fontFamily="Fraunces Variable, Georgia, serif"
-        fontSize="21"
-        fontWeight="560"
-        fill="currentColor"
-        letterSpacing="-0.5"
-      >
+      {/* walls of a room, seen from above, with a door opening */}
+      <path d="M29 55 H9 V9 H55 V55 H52" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="square" />
+      {/* door leaf + swing */}
+      <line x1="52" y1="55" x2="52" y2="32" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M52 32 A23 23 0 0 0 29 55" fill="none" stroke={accent ? "var(--color-brick, #b4562f)" : "currentColor"} strokeWidth="2.2" strokeLinecap="round" />
+      <text x="26" y="33" textAnchor="middle" fontFamily="Fraunces Variable, Georgia, serif" fontSize="18" fontWeight="600" fill="currentColor" letterSpacing="-0.5">
         SR
       </text>
-      <line x1="6" y1="56" x2="58" y2="56" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-      <rect x="25" y="52.4" width="14" height="7.2" rx="3.6" fill={accent ? "var(--color-brick, #b4562f)" : "currentColor"} />
-      <circle cx="32" cy="56" r="1.7" fill="var(--color-lime, #f2eee6)" />
     </svg>
   );
 }

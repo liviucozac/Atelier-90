@@ -23,19 +23,19 @@ export default function Contact() {
   const chosen = slot ? `${DAYS[days[day].getDay()]} ${days[day].getDate()}.${days[day].getMonth() + 1}, ora ${slot}` : "";
 
   return (
-    <div className="mx-auto max-w-7xl px-5 md:px-8 pt-10 md:pt-16 grid lg:grid-cols-2 gap-14">
+    <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8 grid lg:grid-cols-2 gap-7">
       <Reveal>
         <p className="eyebrow">Contact</p>
         <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04]">Hai să vedem camera împreună.</h1>
         <p className="mt-6 text-lg text-muted max-w-md">
           Programează o vizită de evaluare sau lasă-ne un mesaj. Dacă ai desenat deja camera în Studio 3D, trimite-o de acolo — pornim de la ea.
         </p>
-        <div className="mt-10 space-y-2 text-lg">
+        <div className="mt-5 space-y-2 text-lg">
           <p>contact@sorinradu.ro</p>
           <p>+40 7XX XXX XXX</p>
           <p className="text-muted">București & Ilfov · Luni–Sâmbătă, 08:00–18:00</p>
         </div>
-        <a href="https://wa.me/40700000000" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white px-6 py-3 font-medium hover:brightness-95">
+        <a href="https://wa.me/40700000000" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white px-6 py-3 font-medium hover:brightness-95">
           Scrie-ne pe WhatsApp
         </a>
       </Reveal>

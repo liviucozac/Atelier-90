@@ -15,7 +15,7 @@ const colors = [
 
 export default function StyleGuide() {
   return (
-    <div className="mx-auto max-w-6xl px-5 md:px-8 pt-10 pb-10 space-y-20">
+    <div className="mx-auto max-w-6xl px-5 md:px-8 pt-5 pb-5 space-y-10">
       <header>
         <p className="eyebrow">Ghid de stil</p>
         <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04]">
@@ -38,7 +38,7 @@ export default function StyleGuide() {
           </div>
         </div>
         <p className="mt-4 text-sm text-muted max-w-2xl">
-          Arcada = interiorul. Nivela de sub ea = meseria. Bula nivelei e singurul punct de culoare.
+          O cameră văzută de sus, ca pe un plan: patru pereți și o ușă deschisă. Arcul ușii, în cărămiziu, e singurul punct de culoare.
         </p>
       </section>
 

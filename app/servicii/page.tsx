@@ -7,7 +7,7 @@ export const metadata = { title: "Servicii — Sorin Radu Amenajări interioare"
 
 export default function Servicii() {
   return (
-    <div className="mx-auto max-w-7xl px-5 md:px-8 pt-10 md:pt-16">
+    <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8">
       <Reveal>
         <p className="eyebrow">Servicii</p>
         <h1 className="mt-4 font-display text-5xl md:text-7xl max-w-4xl leading-[1.04]">
@@ -15,9 +15,9 @@ export default function Servicii() {
         </h1>
       </Reveal>
 
-      <div className="mt-20 space-y-24">
+      <div className="mt-10 space-y-12">
         {services.map((s, i) => (
-          <section id={s.slug} key={s.slug} className={`scroll-mt-28 grid md:grid-cols-2 gap-10 md:gap-16 items-center ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
+          <section id={s.slug} key={s.slug} className={`scroll-mt-28 grid md:grid-cols-2 gap-5 md:gap-8 items-center ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
             <Reveal>
               <div className="rounded-[2rem] overflow-hidden aspect-[4/3] shadow-xl shadow-graphite/10">
                 <RoomArt palette={s.p} variant={s.v} className="w-full h-full hover:scale-105 transition-transform duration-700" />

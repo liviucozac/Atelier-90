@@ -3,8 +3,8 @@ import Logo from "./brand/Logo";
 
 export default function Footer() {
   return (
-    <footer className="bg-night text-day/75 mt-24">
-      <div className="mx-auto max-w-7xl px-5 md:px-8 py-14 grid gap-10 md:grid-cols-4">
+    <footer className="bg-night text-day/75 mt-12">
+      <div className="mx-auto max-w-7xl px-5 md:px-8 py-7 grid gap-5 md:grid-cols-4">
         <div className="md:col-span-2">
           <Logo light />
           <p className="mt-5 text-sm leading-relaxed max-w-sm">

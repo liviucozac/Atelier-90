@@ -16,10 +16,10 @@ const MUTED = "#6e675d";
 const LIME = "#f2eee6";
 
 const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<path d="M12 56 V28 A20 20 0 0 1 52 28 V56" fill="none" stroke="${GRAPHITE}" stroke-width="3.2" stroke-linecap="round"/>
-<text x="32" y="45" text-anchor="middle" font-size="20" fill="${GRAPHITE}">SR</text>
-<line x1="6" y1="56" x2="58" y2="56" stroke="${GRAPHITE}" stroke-width="3.2" stroke-linecap="round"/>
-<rect x="25" y="52.4" width="14" height="7.2" rx="3.6" fill="${BRICK}"/></svg>`;
+<path d="M29 55 H9 V9 H55 V55 H52" fill="none" stroke="${GRAPHITE}" stroke-width="3.4" stroke-linecap="square"/>
+<line x1="52" y1="55" x2="52" y2="32" stroke="${GRAPHITE}" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M52 32 A23 23 0 0 0 29 55" fill="none" stroke="${BRICK}" stroke-width="2.2" stroke-linecap="round"/>
+<text x="26" y="33" text-anchor="middle" font-size="18" font-weight="bold" fill="${GRAPHITE}">SR</text></svg>`;
 
 const SHAPES: Record<string, string> = { rect: "Dreptunghi", L: "Formă L", chamfer: "Colț la 45°", rounded: "Colț rotunjit", custom: "Formă proprie" };
 

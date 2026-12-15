@@ -42,7 +42,7 @@ export default function Oferta() {
     .join("\n");
 
   return (
-    <div className="mx-auto max-w-7xl px-5 md:px-8 pt-10 md:pt-16">
+    <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8">
       <Reveal>
         <p className="eyebrow">Ofertă</p>
         <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04] max-w-3xl">Cât costă? Află în 30 de secunde.</h1>
@@ -51,7 +51,7 @@ export default function Oferta() {
         </p>
       </Reveal>
 
-      <div className="mt-12 grid lg:grid-cols-[1.3fr_1fr] gap-8 items-start">
+      <div className="mt-6 grid lg:grid-cols-[1.3fr_1fr] gap-4 items-start">
         <div className="space-y-3">
           {works.map((w, i) => {
             const on = sel[w.id] != null;

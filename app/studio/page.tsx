@@ -14,7 +14,7 @@ export default function Studio() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 md:px-8 pt-6 md:pt-10">
+    <div className="mx-auto max-w-[1400px] px-4 md:px-8 pt-6 md:pt-5">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
           <p className="eyebrow">Studio 3D</p>
@@ -35,7 +35,7 @@ export default function Studio() {
       </div>
 
       {/* both modes stay mounted, so switching never loses the room or the photo */}
-      <div className="mt-8">
+      <div className="mt-4">
         <motion.div animate={mode === "build" ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }} transition={{ duration: 0.35 }} className={mode === "build" ? "" : "hidden"}>
           <RoomBuilder />
         </motion.div>

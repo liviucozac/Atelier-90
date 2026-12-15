@@ -12,10 +12,10 @@ Tokens live in `app/globals.css` (`@theme`), so Tailwind classes like `bg-brick`
 | Tone | Direct, calm, meseriaș sigur pe el. No jargon, no hype. *Tu*, not *dumneavoastră*. |
 | Area | București & Ilfov |
 
-**Logo** — a doorway arch (the interior) holding the *SR* monogram, standing on a spirit-level line (the craft).
-The level's bubble is the only accent colour.
+**Logo** — a room seen from above: four walls with an open door and its swing arc — the symbol every
+architect and renovation crew draws on a floor plan — with the *SR* monogram inside. The brick door swing is the only accent.
 
-- Files: `public/brand/logo-full.svg`, `public/brand/logo-mark.svg`, favicon `app/icon.svg`
+- Files: `public/brand/logo-full.svg`, `public/brand/logo-full-dark.svg`, `public/brand/logo-mark.svg`, favicon `app/icon.svg`
 - Component: `<Logo />`, `<Logo light />` (dark backgrounds), `<LogoMark />`
 - Clear space: at least the height of the "S" around the logo. Minimum size: mark 24 px, full logo 140 px wide.
 - Don't: stretch, recolour the arch, put it on busy photos without a solid backdrop.

@@ -14,14 +14,14 @@ export default function Proiecte() {
   const list = projects.filter((p) => cat === "Toate" || p.kind === cat);
 
   return (
-    <div className="mx-auto max-w-7xl px-5 md:px-8 pt-10 md:pt-16">
+    <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8">
       <Reveal>
         <p className="eyebrow">Proiecte</p>
         <h1 className="mt-4 font-display text-5xl md:text-7xl">Înainte & după.</h1>
         <p className="mt-5 text-lg text-muted max-w-xl">Trage de mâner pe fiecare poză ca să vezi transformarea.</p>
       </Reveal>
 
-      <div className="mt-10 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-2">
         {cats.map((c) => (
           <button
             key={c}
@@ -34,7 +34,7 @@ export default function Proiecte() {
         ))}
       </div>
 
-      <motion.div layout className="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <motion.div layout className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <AnimatePresence mode="popLayout">
           {list.map((p) => (
             <motion.article
@@ -67,7 +67,7 @@ export default function Proiecte() {
         </AnimatePresence>
       </motion.div>
 
-      <p className="mt-14 text-xs text-muted">Ilustrațiile vor fi înlocuite cu fotografii reale din lucrări.</p>
+      <p className="mt-7 text-xs text-muted">Ilustrațiile vor fi înlocuite cu fotografii reale din lucrări.</p>
     </div>
   );
 }
