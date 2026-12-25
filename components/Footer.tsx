@@ -30,7 +30,7 @@ export default function Footer() {
         <div className="mx-auto max-w-7xl px-5 md:px-8 py-5 flex flex-col md:flex-row gap-2 justify-between text-xs text-day/45">
           <p>© {new Date().getFullYear()} Atelier 90° · Amenajări interioare</p>
           <p>
-            Proiect concept · Atelier 90° este o firmă fictivă · Design & dezvoltare <span className="text-day/80">LCDev - Liviu Cozac Devs</span>
+            Concept by <span className="text-day/80">LCDev</span>
           </p>
         </div>
       </div>
