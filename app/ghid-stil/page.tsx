@@ -1,6 +1,6 @@
 import Logo, { LogoMark } from "@/components/brand/Logo";
 
-export const metadata = { title: "Ghid de stil — Sorin Radu" };
+export const metadata = { title: "Ghid de stil — Atelier 90°" };
 
 const colors = [
   ["lime", "#F2EEE6", "Var", "Fundal pagină"],
@@ -19,7 +19,7 @@ export default function StyleGuide() {
       <header>
         <p className="eyebrow">Ghid de stil</p>
         <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04]">
-          Identitatea <em className="text-brick">Sorin Radu</em>
+          Identitatea <em className="text-brick">Atelier 90°</em>
         </h1>
         <p className="mt-5 text-lg text-muted max-w-2xl">
           Logo, culori, fonturi și componente. Versiunea text: <code>STYLE.md</code> în proiect.
@@ -38,7 +38,7 @@ export default function StyleGuide() {
           </div>
         </div>
         <p className="mt-4 text-sm text-muted max-w-2xl">
-          O cameră văzută de sus, ca pe un plan: patru pereți și o ușă deschisă. Arcul ușii, în cărămiziu, e singurul punct de culoare.
+          O cameră văzută de sus, ca pe un plan: patru pereți, o ușă deschisă și unghiul drept care dă numele atelierului. Arcul ușii, în cărămiziu, e singurul punct de culoare.
         </p>
       </section>
 

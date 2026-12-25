@@ -233,7 +233,7 @@ export default function RoomBuilder() {
     if (!url) return;
     const a = document.createElement("a");
     a.href = url;
-    a.download = "camera-mea-sorin-radu.png";
+    a.download = "camera-mea-atelier-90.png";
     a.click();
   };
 
@@ -563,7 +563,7 @@ export default function RoomBuilder() {
               <div className="flex items-start justify-between">
                 <div>
                   <p className="eyebrow">Trimite camera mea</p>
-                  <h3 className="mt-2 font-display text-2xl">Sorin primește tot ce ai desenat</h3>
+                  <h3 className="mt-2 font-display text-2xl">Primim tot ce ai desenat</h3>
                 </div>
                 <button onClick={() => setSendOpen(false)} className="text-2xl text-muted leading-none">×</button>
               </div>

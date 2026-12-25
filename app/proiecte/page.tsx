@@ -67,7 +67,6 @@ export default function Proiecte() {
         </AnimatePresence>
       </motion.div>
 
-      <p className="mt-7 text-xs text-muted">Ilustrațiile vor fi înlocuite cu fotografii reale din lucrări.</p>
     </div>
   );
 }

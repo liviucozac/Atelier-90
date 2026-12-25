@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 
 // Receives quote requests, bookings and "Trimite camera mea" submissions.
-// Demo: logs to the server console. Production: save to Firestore and/or email Sorin
-// (e.g. Firebase Admin `db.collection("leads").add(...)` + Resend / WhatsApp notification).
+// Demo: logs to the server console. Production: save to Firestore and/or email the client
+// (e.g. Firebase Admin `db.collection("leads").add(...)` + Resend notification).
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>;

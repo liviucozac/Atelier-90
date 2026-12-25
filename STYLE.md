@@ -1,4 +1,4 @@
-# Sorin Radu — Amenajări Interioare · Ghid de stil
+# Atelier 90° — Amenajări Interioare · Ghid de stil
 
 Live version (with swatches and components): **/ghid-stil** on the site.
 Tokens live in `app/globals.css` (`@theme`), so Tailwind classes like `bg-brick`, `text-graphite` just work.
@@ -7,13 +7,13 @@ Tokens live in `app/globals.css` (`@theme`), so Tailwind classes like `bg-brick`
 
 | | |
 |---|---|
-| Name | **Sorin Radu** — Amenajări interioare |
+| Name | **Atelier 90°** — Amenajări interioare (fictional company, LCDev portfolio concept) |
 | Promise | „Vezi camera terminată înainte să începem.” |
 | Tone | Direct, calm, meseriaș sigur pe el. No jargon, no hype. *Tu*, not *dumneavoastră*. |
 | Area | București & Ilfov |
 
 **Logo** — a room seen from above: four walls with an open door and its swing arc — the symbol every
-architect and renovation crew draws on a floor plan — with the *SR* monogram inside. The brick door swing is the only accent.
+architect and renovation crew draws on a floor plan — with the *90°* monogram inside. The brick door swing is the only accent.
 
 - Files: `public/brand/logo-full.svg`, `public/brand/logo-full-dark.svg`, `public/brand/logo-mark.svg`, favicon `app/icon.svg`
 - Component: `<Logo />`, `<Logo light />` (dark backgrounds), `<LogoMark />`

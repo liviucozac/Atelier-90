@@ -47,6 +47,11 @@ export default function LeadForm({
             </motion.div>
             <p className="mt-5 font-display text-2xl">Mulțumim!</p>
             <p className="mt-1 text-muted text-sm">Te sunăm în cel mult o zi lucrătoare.</p>
+            {/* portfolio concept: be honest once someone actually tries to hire the fictional company */}
+            <p className="mt-4 mx-auto max-w-xs rounded-xl bg-lime px-4 py-3 text-xs text-muted">
+              Atelier 90° este un proiect concept, iar mesajul nu a fost trimis nicăieri. Vrei un site ca acesta?{" "}
+              <a href="mailto:liviu.dev.cozac@proton.me" className="text-brick underline">Scrie-i lui LCDev</a>.
+            </p>
             <button onClick={() => setState("idle")} className="mt-4 text-sm underline">Trimite altă cerere</button>
           </motion.div>
         ) : (

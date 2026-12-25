@@ -1,5 +1,5 @@
 // Site content. Everything here is placeholder copy written for the demo —
-// validate services, areas, durations and promises with Sorin before going live.
+// portfolio concept: Atelier 90° is a fictional company.
 
 import type { RoomPalette, RoomVariant } from "@/components/RoomArt";
 import { palettes } from "@/components/RoomArt";

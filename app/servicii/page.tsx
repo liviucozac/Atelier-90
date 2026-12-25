@@ -3,7 +3,7 @@ import Reveal from "@/components/Reveal";
 import RoomArt from "@/components/RoomArt";
 import { services } from "@/lib/site";
 
-export const metadata = { title: "Servicii — Sorin Radu Amenajări interioare" };
+export const metadata = { title: "Servicii — Atelier 90° · Amenajări interioare" };
 
 export default function Servicii() {
   return (

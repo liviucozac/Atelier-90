@@ -37,7 +37,7 @@ export default function Nav() {
       }`}
     >
       <nav className="mx-auto max-w-7xl px-5 md:px-8 h-16 md:h-20 flex items-center justify-between">
-        <Link href="/" aria-label="Sorin Radu — Amenajări interioare, acasă">
+        <Link href="/" aria-label="Atelier 90° — Amenajări interioare, acasă">
           <Logo />
         </Link>
 

@@ -1,5 +1,5 @@
 // Finishes catalogue: tiles (faianță / gresie), parquet, paint.
-// Names and prices are demo placeholders — in production they come from Sorin's admin panel.
+// Names and prices are demo placeholders — in a real build they come from the client's admin panel.
 
 export type Pattern = "solid" | "marble" | "wood" | "zellige" | "image";
 

@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Reveal from "@/components/Reveal";
 import LeadForm from "@/components/LeadForm";
 
-// Labour-only price ranges (lei). Placeholder values — Sorin sets the real ones in the admin panel.
+// Labour-only price ranges (lei). Placeholder values — a real client sets them in the admin panel.
 const works = [
   { id: "zugraveli", t: "Zugrăveli (glet + lavabil)", unit: "m² perete", min: 30, max: 45, def: 40 },
   { id: "faianta", t: "Montaj faianță", unit: "m²", min: 95, max: 140, def: 12 },

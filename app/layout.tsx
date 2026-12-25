@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import { themeInitScript } from "@/lib/theme";
 
 export const metadata: Metadata = {
-  title: "Sorin Radu — Amenajări interioare în București",
+  title: "Atelier 90° — Amenajări interioare în București",
   description:
     "Amenajări interioare complete în București: zugrăveli, gresie și faianță, parchet, rigips, băi și bucătării. Proiectează-ți camera în Studio 3D și vezi costul înainte să începem.",
 };

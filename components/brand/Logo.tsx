@@ -1,6 +1,6 @@
-// Sorin Radu — Amenajări Interioare
+// Atelier 90° — Amenajări Interioare
 // Mark: a room seen from above — four walls with an open door and its swing arc (the architect's
-// floor-plan symbol), "SR" inside. Works in one colour; the brick door swing is the only accent.
+// floor-plan symbol), "90°" inside. Works in one colour; the brick door swing is the only accent.
 
 export function LogoMark({ className = "", accent = true }: { className?: string; accent?: boolean }) {
   return (
@@ -10,8 +10,8 @@ export function LogoMark({ className = "", accent = true }: { className?: string
       {/* door leaf + swing */}
       <line x1="52" y1="55" x2="52" y2="32" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M52 32 A23 23 0 0 0 29 55" fill="none" stroke={accent ? "var(--color-brick, #b4562f)" : "currentColor"} strokeWidth="2.2" strokeLinecap="round" />
-      <text x="26" y="33" textAnchor="middle" fontFamily="Fraunces Variable, Georgia, serif" fontSize="18" fontWeight="600" fill="currentColor" letterSpacing="-0.5">
-        SR
+      <text x="28" y="32" textAnchor="middle" fontFamily="Fraunces Variable, Georgia, serif" fontSize="15" fontWeight="600" fill="currentColor" letterSpacing="-0.5">
+        90°
       </text>
     </svg>
   );
@@ -22,7 +22,7 @@ export default function Logo({ className = "", light = false }: { className?: st
     <span className={`inline-flex items-center gap-2.5 ${light ? "text-day" : "text-graphite"} ${className}`}>
       <LogoMark className="w-9 h-9 md:w-10 md:h-10" />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.35rem] md:text-[1.55rem] tracking-tight">Sorin Radu</span>
+        <span className="font-display text-[1.35rem] md:text-[1.55rem] tracking-tight">Atelier 90°</span>
         <span className={`mt-1 text-[9px] md:text-[10px] uppercase tracking-[0.28em] ${light ? "text-day/60" : "text-muted"}`}>
           Amenajări interioare
         </span>

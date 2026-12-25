@@ -19,7 +19,7 @@ const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <path d="M29 55 H9 V9 H55 V55 H52" fill="none" stroke="${GRAPHITE}" stroke-width="3.4" stroke-linecap="square"/>
 <line x1="52" y1="55" x2="52" y2="32" stroke="${GRAPHITE}" stroke-width="2.4" stroke-linecap="round"/>
 <path d="M52 32 A23 23 0 0 0 29 55" fill="none" stroke="${BRICK}" stroke-width="2.2" stroke-linecap="round"/>
-<text x="26" y="33" text-anchor="middle" font-size="18" font-weight="bold" fill="${GRAPHITE}">SR</text></svg>`;
+<text x="28" y="32" text-anchor="middle" font-size="15" font-weight="bold" fill="${GRAPHITE}">90°</text></svg>`;
 
 const SHAPES: Record<string, string> = { rect: "Dreptunghi", L: "Formă L", chamfer: "Colț la 45°", rounded: "Colț rotunjit", custom: "Formă proprie" };
 
@@ -179,7 +179,7 @@ export async function downloadRoomReport(shot3d: string | null) {
         margin: [10, 8, 10, 8],
         stack: [
           { text: "Vrei să o facem reală?", bold: true, fontSize: 12 },
-          { text: "Trimite-ne camera din Studio 3D sau sună-ne: +40 7XX XXX XXX · contact@sorinradu.ro", margin: [0, 3, 0, 0] },
+          { text: "Trimite-ne camera din Studio 3D sau scrie-ne din pagina Contact.", margin: [0, 3, 0, 0] },
           { text: "Estimare orientativă: nu scade ușile și ferestrele, nu include TVA. Culorile de pe ecran pot diferi de cele reale.", color: MUTED, fontSize: 8, margin: [0, 6, 0, 0] },
         ],
       }]],
@@ -190,19 +190,19 @@ export async function downloadRoomReport(shot3d: string | null) {
   const doc: any = {
     pageSize: "A4",
     pageMargins: [40, 70, 40, 50],
-    info: { title: "Proiectul camerei tale — Sorin Radu", author: "Sorin Radu · Amenajări interioare" },
+    info: { title: "Proiectul camerei tale — Atelier 90°", author: "Atelier 90° · Amenajări interioare" },
     header: () => ({
       margin: [40, 24, 40, 0],
       columns: [
         { svg: LOGO, width: 30 },
-        { stack: [{ text: "Sorin Radu", fontSize: 14, bold: true }, { text: "AMENAJĂRI INTERIOARE", fontSize: 7, color: MUTED, characterSpacing: 1.5 }], margin: [8, 2, 0, 0] },
+        { stack: [{ text: "Atelier 90°", fontSize: 14, bold: true }, { text: "AMENAJĂRI INTERIOARE", fontSize: 7, color: MUTED, characterSpacing: 1.5 }], margin: [8, 2, 0, 0] },
         { text: today, alignment: "right", color: MUTED, fontSize: 9, margin: [0, 8, 0, 0] },
       ],
     }),
     footer: (page: number, pages: number) => ({
       margin: [40, 10, 40, 0],
       columns: [
-        { text: "sorinradu.ro · Studio 3D", color: MUTED, fontSize: 8 },
+        { text: "Atelier 90° · Studio 3D", color: MUTED, fontSize: 8 },
         { text: `${page} / ${pages}`, alignment: "right", color: MUTED, fontSize: 8 },
       ],
     }),
@@ -225,5 +225,5 @@ export async function downloadRoomReport(shot3d: string | null) {
   pdfMake.addFonts({
     Roboto: { normal: "Roboto-Regular.ttf", bold: "Roboto-Medium.ttf", italics: "Roboto-Italic.ttf", bolditalics: "Roboto-MediumItalic.ttf" },
   });
-  await pdfMake.createPdf(doc).download("Camera-mea-Sorin-Radu.pdf");
+  await pdfMake.createPdf(doc).download("Camera-mea-Atelier-90.pdf");
 }

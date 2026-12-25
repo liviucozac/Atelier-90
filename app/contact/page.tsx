@@ -31,13 +31,10 @@ export default function Contact() {
           Programează o vizită de evaluare sau lasă-ne un mesaj. Dacă ai desenat deja camera în Studio 3D, trimite-o de acolo — pornim de la ea.
         </p>
         <div className="mt-5 space-y-2 text-lg">
-          <p>contact@sorinradu.ro</p>
-          <p>+40 7XX XXX XXX</p>
-          <p className="text-muted">București & Ilfov · Luni–Sâmbătă, 08:00–18:00</p>
+          <p>București & Ilfov</p>
+          <p className="text-muted">Luni–Sâmbătă, 08:00–18:00</p>
+          <p className="text-muted">Răspundem în cel mult o zi lucrătoare.</p>
         </div>
-        <a href="https://wa.me/40700000000" className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#25D366] text-white px-6 py-3 font-medium hover:brightness-95">
-          Scrie-ne pe WhatsApp
-        </a>
       </Reveal>
 
       <Reveal delay={0.1}>
