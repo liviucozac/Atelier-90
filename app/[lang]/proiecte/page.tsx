@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/Lang";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import RoomArt from "@/components/RoomArt";
@@ -10,15 +11,16 @@ import { projects } from "@/lib/site";
 const cats = ["Toate", "Baie", "Bucătărie", "Living", "Dormitor", "La cheie"];
 
 export default function Proiecte() {
+  const t = useT();
   const [cat, setCat] = useState("Toate");
   const list = projects.filter((p) => cat === "Toate" || p.kind === cat);
 
   return (
     <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8">
       <Reveal>
-        <p className="eyebrow">Proiecte</p>
-        <h1 className="mt-4 font-display text-5xl md:text-7xl">Înainte & după.</h1>
-        <p className="mt-5 text-lg text-muted max-w-xl">Trage de mâner pe fiecare poză ca să vezi transformarea.</p>
+        <p className="eyebrow">{t("Proiecte")}</p>
+        <h1 className="mt-4 font-display text-5xl md:text-7xl">{t("Înainte & după.")}</h1>
+        <p className="mt-5 text-lg text-muted max-w-xl">{t("Trage de mâner pe fiecare poză ca să vezi transformarea.")}</p>
       </Reveal>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -29,7 +31,7 @@ export default function Proiecte() {
             className={`relative px-5 py-2.5 rounded-full text-sm font-medium transition-colors ${cat === c ? "text-lime" : "text-graphite/70 hover:text-graphite border border-graphite/15"}`}
           >
             {cat === c && <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-graphite" />}
-            <span className="relative">{c}</span>
+            <span className="relative">{t(c)}</span>
           </button>
         ))}
       </div>
@@ -52,14 +54,14 @@ export default function Proiecte() {
               />
               <div className="mt-4 flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-2xl">{p.t}</h3>
-                  <p className="text-sm text-muted">{p.area} · {p.size} · {p.days}</p>
+                  <h3 className="font-display text-2xl">{t(p.t)}</h3>
+                  <p className="text-sm text-muted">{p.area} · {p.size} · {t(p.days)}</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-olive text-white px-3 py-1 text-xs">Finalizat</span>
+                <span className="shrink-0 rounded-full bg-olive text-white px-3 py-1 text-xs">{t("Finalizat")}</span>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {p.works.map((w) => (
-                  <span key={w} className="rounded-full bg-stone px-2.5 py-1 text-xs">{w}</span>
+                  <span key={w} className="rounded-full bg-stone px-2.5 py-1 text-xs">{t(w)}</span>
                 ))}
               </div>
             </motion.article>

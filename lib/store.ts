@@ -1,9 +1,11 @@
 import { create } from "zustand";
 import { buildRoom, outwardNormal, polygonArea, wallLength, type Pt, type RoomDims } from "./shapes";
+import type { Vars } from "./i18n";
 import { getProduct, type FurnitureType, type Mount } from "./catalog";
 import { materials as baseMaterials, wallSwatches, groutColors, type Material } from "./materials";
 
-export type LogEntry = { t: number; key: string; text: string };
+/** text has {places} filled by vars. The panel and the PDF translate both. */
+export type LogEntry = { t: number; key: string; text: string; vars?: Vars };
 
 /** Human name for a colour: swatch name if it's one of ours, otherwise the hex code. */
 export const colorName = (hex: string) => wallSwatches.find((w) => w.hex.toLowerCase() === hex.toLowerCase())?.name ?? hex.toUpperCase();
@@ -29,7 +31,7 @@ type State = {
   log: LogEntry[];
   photoReport: (() => Promise<{ before: string; after: string } | null>) | null;
 
-  pushLog: (key: string, text: string) => void;
+  pushLog: (key: string, text: string, vars?: Vars) => void;
   setPhotoReport: (f: State["photoReport"]) => void;
   setDims: (d: Partial<RoomDims>) => void;
   setPlanOpen: (v: boolean) => void;
@@ -91,60 +93,61 @@ function defaultWallSpot(dims: RoomDims, k = 0) {
 
 const wallName = (dims: RoomDims, id: string) => buildRoom(dims).walls.find((w) => w.id === id)?.name ?? id;
 const matName = (s: { customMaterials: Material[] }, id: string) => [...baseMaterials, ...s.customMaterials].find((m) => m.id === id)?.name ?? id;
-const tileLabel = (name: string) => (/^faian/i.test(name) ? name : `faianță ${name}`);
 const SHAPES: Record<string, string> = { rect: "dreptunghi", L: "formă L", chamfer: "colț la 45°", rounded: "colț rotunjit", custom: "formă proprie, desenată de tine" };
 
 export const useRoom = create<State>((set, get) => ({
   ...initial,
   photoReport: null,
   // consecutive changes to the same thing (e.g. dragging a slider) collapse into one entry
-  pushLog: (key, text) =>
+  pushLog: (key, text, vars) =>
     set((s) => {
       const last = s.log[s.log.length - 1];
-      if (last && last.key === key) return { log: [...s.log.slice(0, -1), { t: Date.now(), key, text }] };
-      return { log: [...s.log, { t: Date.now(), key, text }] };
+      const entry = { t: Date.now(), key, text, vars };
+      return { log: last?.key === key ? [...s.log.slice(0, -1), entry] : [...s.log, entry] };
     }),
   setPhotoReport: (photoReport) => set({ photoReport }),
   setDims: (d) => {
     set((s) => ({ dims: { ...s.dims, ...d } }));
     const n = get().dims;
-    if (d.shape) get().pushLog("shape", `Forma camerei: ${SHAPES[n.shape]}`);
-    if (d.width || d.depth || d.cut || d.points) get().pushLog("dims", `Dimensiuni: ${n.width} × ${n.depth} cm`);
-    if (d.height) get().pushLog("height", `Înălțimea camerei: ${n.height} cm`);
+    if (d.shape) get().pushLog("shape", "Forma camerei: {shape}", { shape: SHAPES[n.shape] });
+    if (d.width || d.depth || d.cut || d.points) get().pushLog("dims", "Dimensiuni: {w} × {d} cm", { w: n.width, d: n.depth });
+    if (d.height) get().pushLog("height", "Înălțimea camerei: {h} cm", { h: n.height });
   },
   setPlanOpen: (planOpen) => set({ planOpen, selection: null }),
   paintWall: (id, color) => {
     set((s) => ({ walls: { ...s.walls, [id]: { ...s.walls[id], paint: color } } }));
-    get().pushLog(`paint:${id}`, `${wallName(get().dims, id)} vopsit: ${colorName(color)}`);
+    get().pushLog(`paint:${id}`, "{wall} vopsit: {color}", { wall: wallName(get().dims, id), color: colorName(color) });
   },
   paintAll: (color) => {
     set((s) => ({
       defaultPaint: color,
       walls: Object.fromEntries(Object.entries(s.walls).map(([k, v]) => [k, { ...v, paint: undefined }])),
     }));
-    get().pushLog("paintAll", `Toți pereții vopsiți: ${colorName(color)}`);
+    get().pushLog("paintAll", "Toți pereții vopsiți: {color}", { color: colorName(color) });
   },
   tileWall: (id, tile) => {
     set((s) => ({ walls: { ...s.walls, [id]: { ...s.walls[id], tile } } }));
-    const w = wallName(get().dims, id);
-    get().pushLog(`tile:${id}`, tile ? `${w}: ${tileLabel(matName(get(), tile.id))}, până la ${tile.height} cm` : `${w}: ai scos faianța`);
+    const wall = wallName(get().dims, id);
+    if (tile) get().pushLog(`tile:${id}`, "{wall}: {tile}, până la {h} cm", { wall, tile: matName(get(), tile.id), h: tile.height });
+    else get().pushLog(`tile:${id}`, "{wall}: ai scos faianța", { wall });
   },
   tileAll: (tile) => {
     const { walls } = buildRoom(get().dims);
     set((s) => ({ walls: Object.fromEntries(walls.map((w) => [w.id, { ...s.walls[w.id], tile }])) }));
-    get().pushLog("tileAll", tile ? `Toți pereții: ${tileLabel(matName(get(), tile.id))}, până la ${tile.height} cm` : "Ai scos faianța de pe toți pereții");
+    if (tile) get().pushLog("tileAll", "Toți pereții: {tile}, până la {h} cm", { tile: matName(get(), tile.id), h: tile.height });
+    else get().pushLog("tileAll", "Ai scos faianța de pe toți pereții");
   },
   setFloor: (floor) => {
     set({ floor });
-    get().pushLog("floor", `Pardoseală: ${matName(get(), floor)}`);
+    get().pushLog("floor", "Pardoseală: {name}", { name: matName(get(), floor) });
   },
   setGrout: (grout) => {
     set({ grout });
-    get().pushLog("grout", `Culoare rost: ${groutColors.find((g) => g.hex === grout)?.name ?? grout}`);
+    get().pushLog("grout", "Culoare rost: {name}", { name: groutColors.find((g) => g.hex === grout)?.name ?? grout });
   },
   addMaterial: (m) => {
     set((s) => ({ customMaterials: [...s.customMaterials, m] }));
-    get().pushLog(`mat:${m.id}`, `Finisaj nou din poză: ${m.name} (${m.w}×${m.h} cm)`);
+    get().pushLog(`mat:${m.id}`, "Finisaj nou din poză: {name} ({w}×{h} cm)", { name: m.name, w: m.w, h: m.h });
   },
   addItem: (type) =>
     set((s) => {
@@ -164,21 +167,21 @@ export const useRoom = create<State>((set, get) => ({
         const [fx, fz] = spots[s.items.filter((i) => i.mount === "floor").length % spots.length];
         item = { id, type, mount: "floor", x: Math.round(fx * s.dims.width * 0.8), y: 0, z: Math.round(fz * s.dims.depth * 0.8), rot: 0, color: c.color };
       }
-      const where = c.mount === "wall" ? "pe perete" : c.mount === "ceiling" ? "pe tavan" : "în cameră";
-      const log = [...s.log, { t: Date.now(), key: `add:${id}`, text: `Ai adăugat ${where}: ${c.name}` }];
+      const text = c.mount === "wall" ? "Ai adăugat pe perete: {name}" : c.mount === "ceiling" ? "Ai adăugat pe tavan: {name}" : "Ai adăugat în cameră: {name}";
+      const log = [...s.log, { t: Date.now(), key: `add:${id}`, text, vars: { name: c.name } }];
       return { items: [...s.items, item], selection: { kind: "item", id }, log };
     }),
   updateItem: (id, p) => {
     set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, ...p } : i)) }));
     if (p.color) {
       const it = get().items.find((i) => i.id === id);
-      if (it) get().pushLog(`color:${id}`, `${getProduct(it.type).name}: alt finisaj`);
+      if (it) get().pushLog(`color:${id}`, "{name}: alt finisaj", { name: getProduct(it.type).name });
     }
   },
   removeItem: (id) => {
     const it = get().items.find((i) => i.id === id);
     set((s) => ({ items: s.items.filter((i) => i.id !== id), selection: null }));
-    if (it) get().pushLog(`remove:${id}`, `Ai scos: ${getProduct(it.type).name}`);
+    if (it) get().pushLog(`remove:${id}`, "Ai scos: {name}", { name: getProduct(it.type).name });
   },
   select: (selection) => set({ selection }),
   setDragging: (dragging) => set({ dragging }),
@@ -193,4 +196,29 @@ export function useAllMaterials() {
 export function wallFinish(s: { walls: Record<string, Partial<WallFinish>>; defaultPaint: string }, id: string): WallFinish {
   const w = s.walls[id] ?? {};
   return { paint: w.paint ?? s.defaultPaint, tile: w.tile };
+}
+
+/* ---- switching the language reloads the page, so the room waits in the tab's own storage ---- */
+const KEEP = "atelier90-room";
+const KEPT = ["dims", "defaultPaint", "walls", "floor", "grout", "customMaterials", "items", "log"] as const;
+
+export function keepRoom() {
+  const s = useRoom.getState();
+  if (!s.log.length) return;
+  try {
+    sessionStorage.setItem(KEEP, JSON.stringify({ counter, room: Object.fromEntries(KEPT.map((k) => [k, s[k]])) }));
+  } catch {
+    // too many tile photos for the storage: the room starts fresh
+  }
+}
+
+export function restoreRoom() {
+  try {
+    const saved = sessionStorage.getItem(KEEP);
+    if (!saved) return;
+    sessionStorage.removeItem(KEEP);
+    const { counter: last, room } = JSON.parse(saved);
+    counter = last;
+    useRoom.setState(room);
+  } catch {}
 }

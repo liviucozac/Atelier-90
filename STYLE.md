@@ -37,10 +37,12 @@ architect and renovation crew draws on a floor plan — with the *90°* monogram
 Ratio guide: ~70 % lime/stone, ~20 % graphite, ≤10 % brick + olive + ochre.
 Text on lime: graphite (AAA) or muted (AA). White text only on graphite or brick.
 
-### Dark mode
-Same token names, night values (set on `html.dark` in `app/globals.css`); toggle ☀/☾ in the header, remembered per visitor, first visit follows the device setting.
+### The light lever
+One lever in the header: right is day, left is night, and every position between works (peach in the afternoon, plum in the evening). `lib/light.ts` writes the tokens below on `<html>` for each position and keeps text readable. The 3D room follows it too: the sun goes down and the lamps take over. Remembered per visitor; the first visit follows the device setting.
 
-| Token | Light | Dark |
+Brick used as **text** is `brick-ink`, which adjusts with the light. `brick` stays for fills.
+
+| Token | Day | Night |
 |---|---|---|
 | `lime` (background) | `#F2EEE6` | `#141311` |
 | `stone` | `#E4DCCF` | `#24221F` |

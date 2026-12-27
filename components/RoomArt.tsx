@@ -35,7 +35,7 @@ export default function RoomArt({
   const p = worn ? palettes.worn : palette;
   const tiled = variant === "bath" || variant === "kitchen";
   return (
-    <svg viewBox="0 0 400 300" className={className} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrație interior">
+    <svg viewBox="0 0 400 300" className={className} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <rect width="400" height="300" fill={p.wall} style={{ transition: "fill .6s" }} />
       <polygon points="0,0 70,40 70,210 0,300" fill={p.wallSide} style={{ transition: "fill .6s" }} />
       <polygon points="70,210 400,210 400,300 0,300" fill={p.floor} />

@@ -11,6 +11,14 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
+## Languages
+Romanian at `/ro`, English at `/en`. `/` picks: `?lang=` in the link first, then the visitor's last choice, then the device language.
+The texts are in Romanian in the code, and `lib/en.ts` holds the English for each one. A new text needs a line there;
+without it, the English page shows the Romanian.
+
+## Light
+The lever in the header goes from night to day (`lib/light.ts`, `components/Lever.tsx`), and the 3D room follows it.
+
 ## Pages
 `/` · `/servicii` · `/proiecte` (before/after) · `/studio` (3D room builder + photo mode, `?mod=poza`) · `/oferta` (price estimator) · `/contact` (visit booking) · `/ghid-stil` (style guide, also `STYLE.md`)
 

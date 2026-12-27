@@ -1,10 +1,12 @@
 "use client";
 
+import { useT } from "@/components/Lang";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DemoRoom, DEMO_H, DEMO_W, demoWalls } from "./DemoRoom";
 import { wallSwatches } from "@/lib/materials";
 import { useRoom, colorName } from "@/lib/store";
+import type { Vars } from "@/lib/i18n";
 import { catalog, getProduct, type FurnitureType } from "@/lib/catalog";
 
 type Pic = { kind: "demo"; empty: boolean } | { kind: "img"; url: string; w: number; h: number };
@@ -60,6 +62,7 @@ async function loadImage(url: string) {
 }
 
 export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
+  const t = useT();
   const [pic, setPic] = useState<Pic>({ kind: "demo", empty: false });
   const [original, setOriginal] = useState<Pic>({ kind: "demo", empty: false });
   const [history, setHistory] = useState<Pic[]>([]);
@@ -247,7 +250,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
         } else if (pic.kind === "demo" && mode === "furnish") {
           await new Promise((res) => setTimeout(res, 1800));
           commit({ kind: "demo", empty: false });
-          pushLog(`ai:${Date.now()}`, `Poză – ai mobilat camera cu AI (${STYLES.find((x) => x.id === style)!.label})`);
+          pushLog(`ai:${Date.now()}`, "Poză – ai mobilat camera cu AI ({style})", { style: STYLES.find((x) => x.id === style)!.label });
           setTool("compare");
           setNote("Mod demo: camera demo mobilată. Cu cheia Gemini activă, AI-ul mobilează orice poză în stilul ales.");
         } else {
@@ -259,14 +262,14 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
       if (!r.ok || !j.image) return setNote("AI-ul n-a reușit de data asta. Mai încearcă o dată.");
       const out = await loadImage(j.image);
       commit({ kind: "img", url: j.image, w: out.width, h: out.height });
-      const logText: Record<Mode, string> = {
-        empty: "Poză – ai golit camera: mobila și obiectele au fost scoase (AI)",
-        brush: "Poză – ai scos obiectele marcate (AI)",
-        custom: `Poză – modificare AI: „${custom}”`,
-        furnish: `Poză – ai mobilat camera cu AI: ${ROOM_TYPES.find((x) => x.id === roomType)!.label.toLowerCase()}, stil ${STYLES.find((x) => x.id === style)!.label}${furnishExtra.trim() ? ` („${furnishExtra.trim()}”)` : ""}`,
-        place: `Poză – ai adăugat: ${placeLabel()} (AI)`,
+      const logText: Record<Mode, [string, Vars?]> = {
+        empty: ["Poză – ai golit camera: mobila și obiectele au fost scoase (AI)"],
+        brush: ["Poză – ai scos obiectele marcate (AI)"],
+        custom: ["Poză – modificare AI: „{what}”", { what: custom }],
+        furnish: ["Poză – ai mobilat camera cu AI: {room}, stil {style}{extra}", { room: ROOM_TYPES.find((x) => x.id === roomType)!.label, style: STYLES.find((x) => x.id === style)!.label, extra: furnishExtra.trim() ? ` („${furnishExtra.trim()}”)` : "" }],
+        place: ["Poză – ai adăugat: {name} (AI)", { name: placeLabel() }],
       };
-      pushLog(`ai:${Date.now()}`, logText[mode]);
+      pushLog(`ai:${Date.now()}`, ...logText[mode]);
       if (mode === "place") setMarker(null);
       setTool("compare");
       if (brushRef.current) brushRef.current.getContext("2d")!.clearRect(0, 0, W, H);
@@ -321,7 +324,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
     const id = `r${Date.now()}`;
     const d = "M" + pts.map((p) => `${p.x.toFixed(1)} ${p.z.toFixed(1)}`).join(" L") + " Z";
     setRegions((r) => [...r, { id, name: `Perete ${r.length + 1}`, d, color: wallSwatches[2].hex }]);
-    pushLog(`photoregion:${id}`, `Poză – ai marcat un perete nou (${colorName(wallSwatches[2].hex)})`);
+    pushLog(`photoregion:${id}`, "Poză – ai marcat un perete nou ({color})", { color: colorName(wallSwatches[2].hex) });
     setActive(id);
     setDrawing(null);
   };
@@ -341,7 +344,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
     if (!active) return;
     setRegions((rs) => rs.map((r) => (r.id === active ? { ...r, color: c } : r)));
     const r = regions.find((x) => x.id === active);
-    if (r) pushLog(`photopaint:${r.id}`, `Poză – ${r.name.toLowerCase()} vopsit: ${colorName(c)}`);
+    if (r) pushLog(`photopaint:${r.id}`, "Poză – {wall} vopsit: {color}", { wall: r.name, color: colorName(c) });
   };
 
   const painted = regions.map((r) =>
@@ -399,7 +402,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-graphite/45 backdrop-blur-[2px] flex items-center justify-center">
                   <motion.div className="absolute inset-x-0 h-24 bg-gradient-to-b from-transparent via-white/40 to-transparent" animate={{ top: ["-10%", "100%"] }} transition={{ repeat: Infinity, duration: 1.4, ease: "linear" }} />
                   <motion.p key={busy} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative rounded-full bg-surface px-5 py-2.5 text-sm font-medium shadow-xl">
-                    ✦ {STEPS[busy]}
+                    ✦ {t(STEPS[busy])}
                   </motion.p>
                 </motion.div>
               )}
@@ -422,7 +425,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
         <AnimatePresence>
           {note && (
             <motion.p initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 rounded-xl bg-ochre/15 px-4 py-3 text-sm">
-              {note}
+              {t(note)}
             </motion.p>
           )}
         </AnimatePresence>
@@ -431,90 +434,90 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
       {/* panel */}
       <div className="rounded-[1.75rem] bg-surface p-5 shadow-xl shadow-graphite/5 space-y-6 self-start">
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted">1 · Fotografia</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t("1 · Fotografia")}</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={loadDemo} className={`rounded-xl py-3 text-sm border-2 ${original.kind === "demo" ? "border-brick text-brick" : "border-transparent bg-lime"}`}>Cameră demo</button>
-            <label className={`rounded-xl py-3 text-sm text-center cursor-pointer border-2 ${original.kind === "img" ? "border-brick text-brick" : "border-transparent bg-lime"}`}>
-              📷 Poza ta
+            <button onClick={loadDemo} className={`rounded-xl py-3 text-sm border-2 ${original.kind === "demo" ? "border-brick text-brick-ink" : "border-transparent bg-lime"}`}>{t("Cameră demo")}</button>
+            <label className={`rounded-xl py-3 text-sm text-center cursor-pointer border-2 ${original.kind === "img" ? "border-brick text-brick-ink" : "border-transparent bg-lime"}`}>
+              📷 {t("Poza ta")}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
             </label>
           </div>
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted">2 · Golește camera cu AI</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t("2 · Golește camera cu AI")}</p>
           <motion.button whileTap={{ scale: 0.98 }} disabled={busy >= 0} onClick={() => runAI("empty")} className="btn-primary w-full mt-3 !py-3 disabled:opacity-50">
-            ✦ Golește tot
+            ✦ {t("Golește tot")}
           </motion.button>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <button onClick={() => setTool(tool === "brush" ? "none" : "brush")} className={`rounded-full py-2.5 text-sm border-2 ${tool === "brush" ? "border-brick text-brick bg-brick/5" : "border-graphite/10 hover:border-graphite/30"}`}>
-              🖌 Doar ce marchez
+            <button onClick={() => setTool(tool === "brush" ? "none" : "brush")} className={`rounded-full py-2.5 text-sm border-2 ${tool === "brush" ? "border-brick text-brick-ink bg-brick/5" : "border-graphite/10 hover:border-graphite/30"}`}>
+              🖌 {t("Doar ce marchez")}
             </button>
-            <button disabled={!history.length} onClick={undo} className="rounded-full py-2.5 text-sm border-2 border-graphite/10 hover:border-graphite/30 disabled:opacity-40">↶ Anulează</button>
+            <button disabled={!history.length} onClick={undo} className="rounded-full py-2.5 text-sm border-2 border-graphite/10 hover:border-graphite/30 disabled:opacity-40">↶ {t("Anulează")}</button>
           </div>
           <AnimatePresence>
             {tool === "brush" && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                 <div className="mt-2 rounded-xl bg-lime p-3 text-sm">
-                  <p className="text-muted">Pictează cu degetul / mouse-ul peste obiectele pe care vrei să le scoți.</p>
+                  <p className="text-muted">{t("Pictează cu degetul / mouse-ul peste obiectele pe care vrei să le scoți.")}</p>
                   <div className="mt-2 flex gap-2">
-                    <button onClick={() => { brushRef.current?.getContext("2d")!.clearRect(0, 0, W, H); setBrushCount(0); }} className="rounded-full border border-graphite/15 px-4 py-2">Șterge marcajul</button>
-                    <button disabled={!brushCount || busy >= 0} onClick={() => runAI("brush")} className="flex-1 rounded-full bg-brick text-white py-2 font-medium disabled:opacity-40">✦ Scoate-le</button>
+                    <button onClick={() => { brushRef.current?.getContext("2d")!.clearRect(0, 0, W, H); setBrushCount(0); }} className="rounded-full border border-graphite/15 px-4 py-2">{t("Șterge marcajul")}</button>
+                    <button disabled={!brushCount || busy >= 0} onClick={() => runAI("brush")} className="flex-1 rounded-full bg-brick text-white py-2 font-medium disabled:opacity-40">✦ {t("Scoate-le")}</button>
                   </div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
           <div className="mt-2 flex gap-2">
-            <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="Sau scrie: „scoate covorul și canapeaua”" className="field !mt-0 !py-2.5 text-sm" />
+            <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t("Sau scrie: „scoate covorul și canapeaua”")} className="field !mt-0 !py-2.5 text-sm" />
             <button disabled={custom.trim().length < 4 || busy >= 0} onClick={() => runAI("custom")} className="rounded-full bg-graphite text-lime px-4 text-sm disabled:opacity-40">✦</button>
           </div>
           {canCompare && (
-            <button onClick={() => setTool(tool === "compare" ? "none" : "compare")} className={`mt-2 w-full rounded-full py-2.5 text-sm border-2 ${tool === "compare" ? "border-brick text-brick" : "border-graphite/10"}`}>
-              ⇆ Compară înainte / după
+            <button onClick={() => setTool(tool === "compare" ? "none" : "compare")} className={`mt-2 w-full rounded-full py-2.5 text-sm border-2 ${tool === "compare" ? "border-brick text-brick-ink" : "border-graphite/10"}`}>
+              ⇆ {t("Compară înainte / după")}
             </button>
           )}
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted">3 · Mobilează cu AI</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t("3 · Mobilează cu AI")}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {ROOM_TYPES.map((r) => (
               <button key={r.id} onClick={() => setRoomType(r.id)} className={`rounded-full px-3 py-1.5 text-xs border ${roomType === r.id ? "bg-graphite text-lime border-graphite" : "border-graphite/15 hover:border-graphite/40"}`}>
-                {r.label}
+                {t(r.label)}
               </button>
             ))}
           </div>
           <div className="mt-2 grid grid-cols-3 gap-1.5">
             {STYLES.map((st) => (
-              <button key={st.id} onClick={() => setStyle(st.id)} className={`rounded-xl py-2 text-xs border-2 ${style === st.id ? "border-brick text-brick bg-brick/5" : "border-transparent bg-lime hover:bg-stone"}`}>
-                {st.label}
+              <button key={st.id} onClick={() => setStyle(st.id)} className={`rounded-xl py-2 text-xs border-2 ${style === st.id ? "border-brick text-brick-ink bg-brick/5" : "border-transparent bg-lime hover:bg-stone"}`}>
+                {t(st.label)}
               </button>
             ))}
           </div>
-          <input value={furnishExtra} onChange={(e) => setFurnishExtra(e.target.value)} placeholder="Opțional: „canapea gri, covor mare, plante”" className="field !py-2.5 text-sm" />
+          <input value={furnishExtra} onChange={(e) => setFurnishExtra(e.target.value)} placeholder={t("Opțional: „canapea gri, covor mare, plante”")} className="field !py-2.5 text-sm" />
           <motion.button whileTap={{ scale: 0.98 }} disabled={busy >= 0} onClick={() => runAI("furnish")} className="btn-accent w-full mt-2 !py-3 disabled:opacity-50">
-            ✦ Mobilează camera
+            ✦ {t("Mobilează camera")}
           </motion.button>
 
           <button
             onClick={() => { setTool(tool === "place" ? "none" : "place"); setMarker(null); }}
-            className={`mt-2 w-full rounded-full py-2.5 text-sm border-2 ${tool === "place" ? "border-brick text-brick bg-brick/5" : "border-graphite/10 hover:border-graphite/30"}`}
+            className={`mt-2 w-full rounded-full py-2.5 text-sm border-2 ${tool === "place" ? "border-brick text-brick-ink bg-brick/5" : "border-graphite/10 hover:border-graphite/30"}`}
           >
-            📍 Pune un obiect anume
+            📍 {t("Pune un obiect anume")}
           </button>
           <AnimatePresence>
             {tool === "place" && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                 <div className="mt-2 rounded-xl bg-lime p-3 text-sm space-y-2">
-                  <p className={marker ? "text-olive" : "text-muted"}>{marker ? "✓ Locul e marcat. Poți da click în altă parte ca să-l muți." : "1. Dă click în poză unde vrei obiectul."}</p>
-                  <p className="text-muted">2. Alege obiectul:</p>
+                  <p className={marker ? "text-olive" : "text-muted"}>{marker ? t("✓ Locul e marcat. Poți da click în altă parte ca să-l muți.") : t("1. Dă click în poză unde vrei obiectul.")}</p>
+                  <p className="text-muted">{t("2. Alege obiectul")}:</p>
                   <select value={placeWhat} onChange={(e) => setPlaceWhat(e.target.value as FurnitureType | "photo")} className="field !mt-0 !py-2 text-sm">
-                    <option value="photo">📷 Din poza unui produs…</option>
+                    <option value="photo">📷 {t("Din poza unui produs…")}</option>
                     {(["Mobilier", "Baie & bucătărie", "Tavan", "Perete"] as const).map((g) => (
-                      <optgroup key={g} label={g}>
+                      <optgroup key={g} label={t(g)}>
                         {catalog.filter((c) => c.group === g).map((c) => (
-                          <option key={c.type} value={c.type}>{c.name} · {c.w}×{c.d}×{c.h} cm</option>
+                          <option key={c.type} value={c.type}>{t(c.name)} · {c.w}×{c.d}×{c.h} cm</option>
                         ))}
                       </optgroup>
                     ))}
@@ -528,7 +531,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
                         ) : (
                           <span className="w-12 h-12 rounded-lg bg-lime flex items-center justify-center text-xl">📷</span>
                         )}
-                        <span className="text-xs text-muted">{product ? "Altă poză" : "Poza produsului (ex: de pe site-ul magazinului)"}</span>
+                        <span className="text-xs text-muted">{product ? t("Altă poză") : t("Poza produsului (ex: de pe site-ul magazinului)")}</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -548,8 +551,8 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
                         />
                       </label>
                       <div className="grid grid-cols-2 gap-2">
-                        <input value={product?.name ?? ""} onChange={(e) => setProduct((p) => ({ url: p?.url ?? "", dims: p?.dims ?? "", name: e.target.value }))} placeholder="Nume (ex: plafonieră)" className="field !mt-0 !py-2 text-xs" />
-                        <input value={product?.dims ?? ""} onChange={(e) => setProduct((p) => ({ url: p?.url ?? "", name: p?.name ?? "", dims: e.target.value }))} placeholder="Mărime, ex: 45×45×15" className="field !mt-0 !py-2 text-xs" />
+                        <input value={product?.name ?? ""} onChange={(e) => setProduct((p) => ({ url: p?.url ?? "", dims: p?.dims ?? "", name: e.target.value }))} placeholder={t("Nume (ex: plafonieră)")} className="field !mt-0 !py-2 text-xs" />
+                        <input value={product?.dims ?? ""} onChange={(e) => setProduct((p) => ({ url: p?.url ?? "", name: p?.name ?? "", dims: e.target.value }))} placeholder={t("Mărime, ex: 45×45×15")} className="field !mt-0 !py-2 text-xs" />
                       </div>
                     </div>
                   )}
@@ -558,23 +561,23 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
                     onClick={() => runAI("place")}
                     className="w-full rounded-full bg-brick text-white py-2.5 font-medium disabled:opacity-40"
                   >
-                    ✦ Pune-l aici
+                    ✦ {t("Pune-l aici")}
                   </button>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-          <p className="mt-2 text-xs text-muted">Rezultatele AI sunt orientative: mărimile sunt aproximative. Pentru dimensiuni exacte, folosește camera 3D.</p>
+          <p className="mt-2 text-xs text-muted">{t("Rezultatele AI sunt orientative: mărimile sunt aproximative. Pentru dimensiuni exacte, folosește camera 3D.")}</p>
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted">4 · Vopsește pereții</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t("4 · Vopsește pereții")}</p>
           {regions.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {regions.map((r) => (
                 <button key={r.id} onClick={() => { setActive(r.id); setTool("walls"); }} className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm border ${active === r.id ? "border-brick bg-brick/5" : "border-graphite/10"}`}>
                   <span className="w-4 h-4 rounded-full border border-graphite/10" style={{ background: r.color ?? "#fff" }} />
-                  {r.name}
+                  {t(r.name)}
                 </button>
               ))}
             </div>
@@ -586,7 +589,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
                   key={c.hex}
                   whileHover={{ scale: 1.12 }}
                   whileTap={{ scale: 0.9 }}
-                  title={c.name}
+                  title={t(c.name)}
                   onClick={() => { setColor(c.hex); if (tool === "compare" || tool === "none") setTool("walls"); }}
                   className={`aspect-square rounded-full border-2 shadow-sm ${activeRegion.color === c.hex ? "border-graphite" : "border-white"}`}
                   style={{ background: c.hex }}
@@ -597,36 +600,36 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
           <div className="mt-3">
             {drawing ? (
               <div className="rounded-xl bg-lime p-3 text-sm">
-                <p>Click pe colțurile peretelui în poză. Închide conturul pe primul punct.</p>
+                <p>{t("Click pe colțurile peretelui în poză. Închide conturul pe primul punct.")}</p>
                 <div className="mt-2 flex gap-2">
-                  <button disabled={drawing.length < 3} onClick={() => closeShape(drawing)} className="flex-1 rounded-full bg-graphite text-lime py-2 disabled:opacity-40">Gata ({drawing.length})</button>
-                  <button onClick={() => setDrawing(drawing.length ? drawing.slice(0, -1) : null)} className="rounded-full border border-graphite/15 px-4">{drawing.length ? "↶" : "Renunță"}</button>
+                  <button disabled={drawing.length < 3} onClick={() => closeShape(drawing)} className="flex-1 rounded-full bg-graphite text-lime py-2 disabled:opacity-40">{t("Gata")} ({drawing.length})</button>
+                  <button onClick={() => setDrawing(drawing.length ? drawing.slice(0, -1) : null)} className="rounded-full border border-graphite/15 px-4">{drawing.length ? "↶" : t("Renunță")}</button>
                 </div>
               </div>
             ) : (
               <button onClick={() => { setDrawing([]); setTool("walls"); }} className="w-full rounded-full border border-graphite/15 py-2.5 text-sm hover:border-graphite">
-                + Marchează un perete
+                + {t("Marchează un perete")}
               </button>
             )}
           </div>
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted">5 · Continuă în 3D</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t("5 · Continuă în 3D")}</p>
           <button
             onClick={() => { const c = regions.find((r) => r.color)?.color; if (c) paintAll(c); onOpen3D(); }}
             className="btn-accent w-full mt-3 !py-3"
           >
-            Construiește camera în 3D →
+            {t("Construiește camera în 3D")} →
           </button>
           <button
             onClick={async () => {
               const { downloadRoomReport, get3dShot } = await import("@/lib/report");
-              await downloadRoomReport(get3dShot());
+              await downloadRoomReport(get3dShot(), t.lang);
             }}
             className="btn-ghost w-full mt-2 !py-3"
           >
-            ⬇ Descarcă PDF
+            ⬇ {t("Descarcă PDF")}
           </button>
         </div>
       </div>
@@ -635,6 +638,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
 }
 
 function CompareView({ before, after, painted }: { before: Pic; after: Pic; painted: React.ReactNode }) {
+  const t = useT();
   const [v, setV] = useState(50);
   const { W, H } = picSize(after);
   const b = picSize(before);
@@ -650,9 +654,9 @@ function CompareView({ before, after, painted }: { before: Pic; after: Pic; pain
       <div className="absolute inset-y-0 w-0.5 bg-white shadow pointer-events-none" style={{ left: `${v}%` }}>
         <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-sm text-night">⇆</div>
       </div>
-      <span className="absolute top-4 left-4 rounded-full bg-graphite/80 text-lime text-xs px-3 py-1">Înainte</span>
-      <span className="absolute top-4 right-4 rounded-full bg-surface/90 text-xs px-3 py-1">După</span>
-      <input type="range" min={0} max={100} value={v} onChange={(e) => setV(+e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" aria-label="Compară" />
+      <span className="absolute top-4 left-4 rounded-full bg-graphite/80 text-lime text-xs px-3 py-1">{t("Înainte")}</span>
+      <span className="absolute top-4 right-4 rounded-full bg-surface/90 text-xs px-3 py-1">{t("După")}</span>
+      <input type="range" min={0} max={100} value={v} onChange={(e) => setV(+e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" aria-label={t("Compară")} />
     </div>
   );
 }

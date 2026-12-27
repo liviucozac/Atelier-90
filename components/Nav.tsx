@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useT } from "@/components/Lang";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import Logo from "./brand/Logo";
-import ThemeToggle from "./ThemeToggle";
+import { LangSwitch } from "./Lang";
+import Lever from "./Lever";
 
 const links = [
   { href: "/", label: "Acasă" },
@@ -17,7 +18,8 @@ const links = [
 ];
 
 export default function Nav() {
-  const pathname = usePathname();
+  const t = useT();
+  const pathname = usePathname().replace(/^\/(en|ro)(?=\/|$)/, "") || "/";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -32,12 +34,12 @@ export default function Nav() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-50 transition-shadow duration-300 ${
         scrolled ? "bg-cream/85 backdrop-blur-md shadow-[0_1px_0_rgba(0,0,0,0.06)]" : "bg-transparent"
       }`}
     >
-      <nav className="mx-auto max-w-7xl px-5 md:px-8 h-16 md:h-20 flex items-center justify-between">
-        <Link href="/" aria-label="Atelier 90° — Amenajări interioare, acasă">
+      <nav className="mx-auto max-w-7xl px-4 sm:px-5 md:px-8 h-16 md:h-20 flex items-center justify-between">
+        <Link href="/" aria-label="Atelier 90°" className="nav-logo shrink-0">
           <Logo />
         </Link>
 
@@ -48,11 +50,11 @@ export default function Nav() {
               <li key={l.href} className="relative">
                 <Link
                   href={l.href}
-                  className={`relative z-10 px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`relative z-10 px-3 xl:px-4 py-2 text-sm font-medium whitespace-nowrap ${
                     active ? "text-cream" : "text-ink/80 hover:text-ink"
                   }`}
                 >
-                  {l.label}
+                  {t(l.label)}
                 </Link>
                 {active && (
                   <motion.span
@@ -66,14 +68,18 @@ export default function Nav() {
           })}
         </ul>
 
-        <ThemeToggle className="hidden lg:block ml-3" />
+        <div className="hidden lg:flex items-center gap-2 ml-3">
+          <Lever hint />
+          <LangSwitch />
+        </div>
 
-        <div className="lg:hidden flex items-center gap-2">
-        <ThemeToggle />
+        <div className="lg:hidden flex items-center gap-1 min-[400px]:gap-1.5">
+        <Lever hint />
+        <LangSwitch className="[&_[aria-current]]:max-sm:hidden" />
         <button
-          aria-label="Meniu"
+          aria-label={t("Meniu")}
           onClick={() => setOpen((o) => !o)}
-          className="relative w-10 h-10 flex flex-col items-center justify-center gap-1.5"
+          className="relative w-10 h-10 -mr-2 flex flex-col items-center justify-center gap-1.5"
         >
           <motion.span animate={open ? { rotate: 45, y: 4 } : { rotate: 0, y: 0 }} className="block w-6 h-0.5 bg-ink" />
           <motion.span animate={open ? { rotate: -45, y: -4 } : { rotate: 0, y: 0 }} className="block w-6 h-0.5 bg-ink" />
@@ -99,10 +105,10 @@ export default function Nav() {
                 <Link
                   href={l.href}
                   className={`block py-4 font-display text-2xl border-b border-ink/5 ${
-                    pathname === l.href ? "text-clay" : ""
+                    pathname === l.href ? "text-brick-ink" : ""
                   }`}
                 >
-                  {l.label}
+                  {t(l.label)}
                 </Link>
               </motion.li>
             ))}

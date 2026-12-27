@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import { Link, useT } from "@/components/Lang";
 import { motion, AnimatePresence } from "framer-motion";
 import Reveal from "@/components/Reveal";
 import LeadForm from "@/components/LeadForm";
@@ -20,6 +20,7 @@ const fmt = (n: number) => Math.round(n / 10) * 10;
 const lei = (n: number) => fmt(n).toLocaleString("ro-RO") + " lei";
 
 export default function Oferta() {
+  const t = useT();
   const [sel, setSel] = useState<Record<string, number>>({ zugraveli: 40, parchet: 20 });
 
   const total = useMemo(() => {
@@ -44,10 +45,10 @@ export default function Oferta() {
   return (
     <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8">
       <Reveal>
-        <p className="eyebrow">Ofertă</p>
-        <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04] max-w-3xl">Cât costă? Află în 30 de secunde.</h1>
+        <p className="eyebrow">{t("Ofertă")}</p>
+        <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04] max-w-3xl">{t("Cât costă? Află în 30 de secunde.")}</h1>
         <p className="mt-5 text-lg text-muted max-w-xl">
-          Bifează lucrările, pune suprafețele aproximative și vezi intervalul de preț pentru manoperă. Oferta exactă o primești după.
+          {t("Bifează lucrările, pune suprafețele aproximative și vezi intervalul de preț pentru manoperă. Oferta exactă o primești după.")}
         </p>
       </Reveal>
 
@@ -63,8 +64,8 @@ export default function Oferta() {
                       {on && "✓"}
                     </span>
                     <span className="flex-1">
-                      <span className="block font-medium">{w.t}</span>
-                      <span className="block text-xs text-muted">{w.min}–{w.max} lei / {w.unit}</span>
+                      <span className="block font-medium">{t(w.t)}</span>
+                      <span className="block text-xs text-muted">{w.min}–{w.max} lei / {t(w.unit)}</span>
                     </span>
                   </button>
                   <AnimatePresence>
@@ -79,7 +80,7 @@ export default function Oferta() {
                             onChange={(e) => setSel((s) => ({ ...s, [w.id]: +e.target.value }))}
                             className="flex-1"
                           />
-                          <span className="w-28 text-right tabular-nums text-sm">{sel[w.id]} {w.unit}</span>
+                          <span className="w-28 text-right tabular-nums text-sm">{sel[w.id]} {t(w.unit)}</span>
                         </div>
                       </motion.div>
                     )}
@@ -89,22 +90,22 @@ export default function Oferta() {
             );
           })}
           <p className="text-sm text-muted pt-2">
-            Nu știi suprafețele?{" "}
-            <Link href="/studio" className="text-brick underline">Desenează camera în Studio 3D</Link> — le calculează singur.
+            {t("Nu știi suprafețele?")}{" "}
+            <Link href="/studio" className="text-brick-ink underline">{t("Desenează camera în Studio 3D")}</Link> {t("— le calculează singur.")}
           </p>
         </div>
 
         <div className="lg:sticky lg:top-28 space-y-5">
           <div className="rounded-[2rem] bg-night text-day p-8 ring-1 ring-line">
-            <p className="text-xs uppercase tracking-[0.2em] text-day/50">Estimare manoperă</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-day/50">{t("Estimare manoperă")}</p>
             <motion.p key={`${total.a}-${total.b}`} initial={{ opacity: 0.4, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 font-display text-4xl md:text-5xl leading-tight">
-              {total.b === 0 ? "—" : `${lei(total.a)} – ${lei(total.b)}`}
+              {total.b === 0 ? "—" : `${t(lei(total.a))} – ${t(lei(total.b))}`}
             </motion.p>
-            <p className="mt-4 text-sm text-day/60">Orientativ, fără materiale și TVA. Prețul final depinde de starea suprafețelor.</p>
+            <p className="mt-4 text-sm text-day/60">{t("Orientativ, fără materiale și TVA. Prețul final depinde de starea suprafețelor.")}</p>
           </div>
           <div className="rounded-[2rem] bg-surface p-8 shadow-xl shadow-graphite/5">
-            <h2 className="font-display text-2xl">Vreau oferta exactă</h2>
-            <LeadForm source="Calculator ofertă" extra={summary} cta="Trimite cererea" compact />
+            <h2 className="font-display text-2xl">{t("Vreau oferta exactă")}</h2>
+            <LeadForm source="Calculator ofertă" extra={summary} cta={t("Trimite cererea")} compact />
           </div>
         </div>
       </div>

@@ -4,11 +4,12 @@
 // objects, cost estimate and the full history of what they changed. Built in the browser with
 // pdfmake (Roboto, so Romanian diacritics work). Loaded only when the button is pressed.
 
-import { useRoom, wallFinish, colorName } from "./store";
+import { useRoom, wallFinish, colorName, type LogEntry } from "./store";
 import { buildRoom, wallLength } from "./shapes";
 import { getProduct } from "./catalog";
 import { materials as baseMaterials, groutColors } from "./materials";
-import { computeCost, lei, m2 } from "./cost";
+import { computeCost, lei as leiRo, m2 as m2Ro } from "./cost";
+import { translator, type Lang } from "./i18n";
 
 const BRICK = "#b4562f";
 const GRAPHITE = "#1f1e1c";
@@ -23,7 +24,7 @@ const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 
 const SHAPES: Record<string, string> = { rect: "Dreptunghi", L: "Formă L", chamfer: "Colț la 45°", rounded: "Colț rotunjit", custom: "Formă proprie" };
 
-const time = (t: number) => new Date(t).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" });
+const time = (at: number, locale: string) => new Date(at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
 /** JPEG of the 3D view (null if the 3D canvas isn't rendered yet). */
 export function get3dShot(width = 1200): string | null {
@@ -40,17 +41,22 @@ export function get3dShot(width = 1200): string | null {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export async function downloadRoomReport(shot3d: string | null) {
+export async function downloadRoomReport(shot3d: string | null, lang: Lang) {
+  const t = translator(lang);
+  const locale = lang === "ro" ? "ro-RO" : "en-GB";
+  const lei = (n: number) => t(leiRo(n));
+  const m2 = (n: number) => t(m2Ro(n));
+  const metres = (n: number) => t(`${n.toFixed(2).replace(".", ",")} m`);
   const s = useRoom.getState();
   const mats = [...baseMaterials, ...s.customMaterials];
   const { walls } = buildRoom(s.dims);
   const finishOf = (id: string) => wallFinish(s, id);
-  const cost = computeCost(s.dims, finishOf, s.floor, mats);
+  const cost = computeCost(s.dims, finishOf, s.floor, mats, t);
   const photo = s.photoReport ? await s.photoReport().catch(() => null) : null;
-  const matName = (id: string) => mats.find((m) => m.id === id)?.name ?? id;
-  const today = new Date().toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" });
+  const matName = (id: string) => t(mats.find((m) => m.id === id)?.name ?? id);
+  const today = new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
 
-  const h2 = (text: string) => ({ text, style: "h2", margin: [0, 18, 0, 8], headlineLevel: 1 });
+  const h2 = (text: string) => ({ text: t(text), style: "h2", margin: [0, 18, 0, 8], headlineLevel: 1 });
   const layout = {
     hLineWidth: (i: number) => (i === 0 ? 0 : 0.5),
     vLineWidth: () => 0,
@@ -58,20 +64,20 @@ export async function downloadRoomReport(shot3d: string | null) {
     paddingTop: () => 5,
     paddingBottom: () => 5,
   };
-  const head = (cols: string[]) => cols.map((c) => ({ text: c, style: "th" }));
+  const head = (cols: string[]) => cols.map((c) => ({ text: t(c), style: "th" }));
 
   const content: any[] = [
-    { text: "Proiectul camerei tale", style: "h1" },
-    { text: `Realizat în Studio 3D · ${today}`, color: MUTED, margin: [0, 2, 0, 14] },
+    { text: t("Proiectul camerei tale"), style: "h1" },
+    { text: `${t("Realizat în Studio 3D")} · ${today}`, color: MUTED, margin: [0, 2, 0, 14] },
   ];
 
-  if (shot3d) content.push({ image: shot3d, width: 515, margin: [0, 0, 0, 4] }, { text: "Camera ta în 3D", style: "caption" });
+  if (shot3d) content.push({ image: shot3d, width: 515, margin: [0, 0, 0, 4] }, { text: t("Camera ta în 3D"), style: "caption" });
 
   if (photo) {
     content.push(h2("Din fotografie"), {
       columns: [
-        { stack: [{ image: photo.before, width: 250 }, { text: "Înainte", style: "caption" }] },
-        { stack: [{ image: photo.after, width: 250 }, { text: "După", style: "caption" }] },
+        { stack: [{ image: photo.before, width: 250 }, { text: t("Înainte"), style: "caption" }] },
+        { stack: [{ image: photo.after, width: 250 }, { text: t("După"), style: "caption" }] },
       ],
       columnGap: 15,
     });
@@ -83,7 +89,7 @@ export async function downloadRoomReport(shot3d: string | null) {
       widths: ["*", "*", "*", "*"],
       body: [
         head(["Formă", "Suprafață podea", "Înălțime", "Perimetru"]),
-        [SHAPES[s.dims.shape], m2(cost.floorArea), `${s.dims.height} cm`, `${cost.perimeter.toFixed(2).replace(".", ",")} m`],
+        [t(SHAPES[s.dims.shape]), m2(cost.floorArea), `${s.dims.height} cm`, metres(cost.perimeter)],
       ],
     },
     layout,
@@ -99,10 +105,10 @@ export async function downloadRoomReport(shot3d: string | null) {
         ...walls.map((w) => {
           const f = finishOf(w.id);
           return [
-            `${w.name} · ${(wallLength(w) / 100).toFixed(2).replace(".", ",")} m`,
+            `${t(w.name)} · ${metres(wallLength(w) / 100)}`,
             { text: "", fillColor: f.paint },
-            colorName(f.paint),
-            f.tile ? `${matName(f.tile.id)}, până la ${f.tile.height} cm` : { text: "—", color: MUTED },
+            t(colorName(f.paint)),
+            f.tile ? t("{tile}, până la {h} cm", { tile: matName(f.tile.id), h: f.tile.height }) : { text: "—", color: MUTED },
           ];
         }),
       ],
@@ -112,10 +118,10 @@ export async function downloadRoomReport(shot3d: string | null) {
   content.push({
     margin: [0, 6, 0, 0],
     text: [
-      { text: "Pardoseală: ", bold: true },
+      { text: `${t("Pardoseală")}: `, bold: true },
       matName(s.floor) + "   ",
-      { text: "Rost: ", bold: true },
-      groutColors.find((g) => g.hex === s.grout)?.name ?? s.grout,
+      { text: `${t("Rost")}: `, bold: true },
+      t(groutColors.find((g) => g.hex === s.grout)?.name ?? s.grout),
     ],
   });
 
@@ -130,14 +136,14 @@ export async function downloadRoomReport(shot3d: string | null) {
           head(["#", "Produs", "Dimensiuni (cm)", "Unde", "Preț"]),
           ...s.items.map((it, i) => {
             const p = getProduct(it.type);
-            const where = it.mount === "wall" ? `perete, la ${Math.round(it.y - p.h / 2)} cm` : it.mount === "ceiling" ? "tavan" : "podea";
-            return [String(i + 1), p.name, `${p.w}×${p.d}×${p.h}`, where, p.price ?? "—"];
+            const where = it.mount === "wall" ? t("perete, la {h} cm", { h: Math.round(it.y - p.h / 2) }) : it.mount === "ceiling" ? t("tavan") : t("podea");
+            return [String(i + 1), t(p.name), `${p.w}×${p.d}×${p.h}`, where, t(p.price ?? "—")];
           }),
         ],
       },
       layout,
     });
-  } else content.push({ text: "Niciun obiect adăugat.", color: MUTED });
+  } else content.push({ text: t("Niciun obiect adăugat."), color: MUTED });
 
   // cost
   content.push(h2("Cost estimativ materiale"), {
@@ -149,11 +155,11 @@ export async function downloadRoomReport(shot3d: string | null) {
         ...cost.lines.map((l) => [
           { text: [l.label, { text: `\n${l.detail}`, color: MUTED, fontSize: 8 }] },
           m2(l.area),
-          `${l.qty}${l.waste ? "\n(+10% tăieturi)" : ""}`,
+          `${l.qty}${l.waste ? `\n${t("(+10% tăieturi)")}` : ""}`,
           { text: lei(l.cost), alignment: "right" },
         ]),
-        [{ text: "Total materiale", bold: true, colSpan: 3 }, "", "", { text: lei(cost.materials), bold: true, alignment: "right" }],
-        [{ text: "Manoperă (estimare)", colSpan: 3 }, "", "", { text: `${lei(cost.labour.min)} – ${lei(cost.labour.max)}`, alignment: "right" }],
+        [{ text: t("Total materiale"), bold: true, colSpan: 3 }, "", "", { text: lei(cost.materials), bold: true, alignment: "right" }],
+        [{ text: t("Manoperă (estimare)"), colSpan: 3 }, "", "", { text: `${lei(cost.labour.min)} – ${lei(cost.labour.max)}`, alignment: "right" }],
       ],
     },
     layout,
@@ -161,11 +167,11 @@ export async function downloadRoomReport(shot3d: string | null) {
 
   // history
   content.push(h2("Ce ai schimbat"));
-  const log = s.log.length ? s.log : [{ t: Date.now(), key: "x", text: "Nicio modificare încă." }];
+  const log: LogEntry[] = s.log.length ? s.log : [{ t: Date.now(), key: "x", text: "Nicio modificare încă." }];
   content.push({
     table: {
       widths: [34, "*"],
-      body: log.map((e) => [{ text: time(e.t), color: MUTED, fontSize: 8 }, e.text]),
+      body: log.map((e) => [{ text: time(e.t, locale), color: MUTED, fontSize: 8 }, t(e.text, e.vars)]),
     },
     layout: { ...layout, hLineWidth: () => 0, paddingTop: () => 2, paddingBottom: () => 2 },
   });
@@ -178,9 +184,9 @@ export async function downloadRoomReport(shot3d: string | null) {
         fillColor: LIME,
         margin: [10, 8, 10, 8],
         stack: [
-          { text: "Vrei să o facem reală?", bold: true, fontSize: 12 },
-          { text: "Trimite-ne camera din Studio 3D sau scrie-ne din pagina Contact.", margin: [0, 3, 0, 0] },
-          { text: "Estimare orientativă: nu scade ușile și ferestrele, nu include TVA. Culorile de pe ecran pot diferi de cele reale.", color: MUTED, fontSize: 8, margin: [0, 6, 0, 0] },
+          { text: t("Vrei să o facem reală?"), bold: true, fontSize: 12 },
+          { text: t("Trimite-ne camera din Studio 3D sau scrie-ne din pagina Contact."), margin: [0, 3, 0, 0] },
+          { text: t("Estimare orientativă: nu scade ușile și ferestrele, nu include TVA. Culorile de pe ecran pot diferi de cele reale."), color: MUTED, fontSize: 8, margin: [0, 6, 0, 0] },
         ],
       }]],
     },
@@ -190,19 +196,19 @@ export async function downloadRoomReport(shot3d: string | null) {
   const doc: any = {
     pageSize: "A4",
     pageMargins: [40, 70, 40, 50],
-    info: { title: "Proiectul camerei tale — Atelier 90°", author: "Atelier 90° · Amenajări interioare" },
+    info: { title: `${t("Proiectul camerei tale")} — Atelier 90°`, author: `Atelier 90° · ${t("Amenajări interioare")}` },
     header: () => ({
       margin: [40, 24, 40, 0],
       columns: [
         { svg: LOGO, width: 30 },
-        { stack: [{ text: "Atelier 90°", fontSize: 14, bold: true }, { text: "AMENAJĂRI INTERIOARE", fontSize: 7, color: MUTED, characterSpacing: 1.5 }], margin: [8, 2, 0, 0] },
+        { stack: [{ text: "Atelier 90°", fontSize: 14, bold: true }, { text: t("Amenajări interioare").toLocaleUpperCase(locale), fontSize: 7, color: MUTED, characterSpacing: 1.5 }], margin: [8, 2, 0, 0] },
         { text: today, alignment: "right", color: MUTED, fontSize: 9, margin: [0, 8, 0, 0] },
       ],
     }),
     footer: (page: number, pages: number) => ({
       margin: [40, 10, 40, 0],
       columns: [
-        { text: "Atelier 90° · Studio 3D", color: MUTED, fontSize: 8 },
+        { text: `Atelier 90° · ${t("Studio 3D")}`, color: MUTED, fontSize: 8 },
         { text: `${page} / ${pages}`, alignment: "right", color: MUTED, fontSize: 8 },
       ],
     }),
@@ -225,5 +231,5 @@ export async function downloadRoomReport(shot3d: string | null) {
   pdfMake.addFonts({
     Roboto: { normal: "Roboto-Regular.ttf", bold: "Roboto-Medium.ttf", italics: "Roboto-Italic.ttf", bolditalics: "Roboto-MediumItalic.ttf" },
   });
-  await pdfMake.createPdf(doc).download("Camera-mea-Atelier-90.pdf");
+  await pdfMake.createPdf(doc).download(lang === "ro" ? "Camera-mea-Atelier-90.pdf" : "My-room-Atelier-90.pdf");
 }

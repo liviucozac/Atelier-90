@@ -1,5 +1,6 @@
 import { buildRoom, polygonArea, wallLength, type RoomDims } from "./shapes";
 import { PAINT, WASTE, type Material } from "./materials";
+import type { T } from "./i18n";
 import type { WallFinish } from "./store";
 
 export type CostLine = { label: string; detail: string; area: number; qty: string; cost: number; waste: boolean };
@@ -10,6 +11,7 @@ export function computeCost(
   finishOf: (wallId: string) => WallFinish,
   floorId: string,
   mats: Material[],
+  t: T,
 ) {
   const { outline, walls } = buildRoom(dims);
   const H = dims.height / 100;
@@ -33,12 +35,12 @@ export function computeCost(
     const need = area * (1 + WASTE);
     const boxes = Math.ceil(need / m.pack);
     const pieces = Math.ceil(need / ((m.w / 100) * (m.h / 100)));
-    const unit = m.kind === "parquet" ? "pachete" : "cutii";
+    const packs = m.kind === "parquet" ? "{n} pachete ({pieces} buc)" : "{n} cutii ({pieces} buc)";
     return {
-      label: m.name,
+      label: t(m.name),
       detail: `${m.w}×${m.h} cm · ${m.price} lei/m²`,
       area,
-      qty: `${boxes} ${unit} (${pieces} buc)`,
+      qty: t(packs, { n: boxes, pieces }),
       cost: boxes * m.pack * m.price,
       waste: true,
     };
@@ -54,10 +56,10 @@ export function computeCost(
     const litres = Math.ceil((paintArea * PAINT.coats) / PAINT.coverage);
     const buckets = Math.ceil(litres / PAINT.bucket);
     lines.push({
-      label: "Vopsea lavabilă",
-      detail: `${PAINT.coats} straturi · ${PAINT.pricePerL} lei/L`,
+      label: t("Vopsea lavabilă"),
+      detail: t("{n} straturi · {price} lei/L", { n: PAINT.coats, price: PAINT.pricePerL }),
       area: paintArea,
-      qty: `${litres} L (${buckets} ${buckets === 1 ? "găleată" : "găleți"} de ${PAINT.bucket} L)`,
+      qty: t(buckets === 1 ? "{l} L (o găleată de {size} L)" : "{l} L ({n} găleți de {size} L)", { l: litres, n: buckets, size: PAINT.bucket }),
       cost: litres * PAINT.pricePerL,
       waste: false,
     });

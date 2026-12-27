@@ -3,9 +3,11 @@
 // 2D floor-plan editor. Draw any room: click the corners, close the shape, then drag corners,
 // add corners on a wall (＋), or type an exact wall length. Units: cm.
 
+import { useT, Rich } from "@/components/Lang";
 import { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRoom } from "@/lib/store";
+import { m2 } from "@/lib/cost";
 import { bbox, polygonArea, presetOutline, type Pt } from "@/lib/shapes";
 
 const GRID = 10; // snap, cm
@@ -22,6 +24,7 @@ function snapAngle(prev: Pt, p: Pt): Pt {
 }
 
 export default function PlanEditor() {
+  const t = useT();
   const dims = useRoom((s) => s.dims);
   const setDims = useRoom((s) => s.setDims);
   const setPlanOpen = useRoom((s) => s.setPlanOpen);
@@ -124,14 +127,14 @@ export default function PlanEditor() {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 z-30 bg-lime flex flex-col">
       <div className="flex flex-wrap items-center gap-2 p-3 border-b border-line bg-surface/70 backdrop-blur">
-        <p className="font-display text-lg mr-2">Planul camerei</p>
-        <button onClick={() => { setPts([]); setClosed(false); setView(calcView([])); }} className="rounded-full bg-graphite text-lime px-4 py-1.5 text-sm">✎ Desenează de la zero</button>
-        <span className="text-xs text-muted ml-1">sau pornește de la:</span>
-        <button onClick={() => loadPreset("rect")} className="rounded-full border border-graphite/15 px-3 py-1.5 text-sm hover:border-graphite">Dreptunghi</button>
+        <p className="font-display text-lg mr-2">{t("Planul camerei")}</p>
+        <button onClick={() => { setPts([]); setClosed(false); setView(calcView([])); }} className="rounded-full bg-graphite text-lime px-4 py-1.5 text-sm">✎ {t("Desenează de la zero")}</button>
+        <span className="text-xs text-muted ml-1">{t("sau pornește de la")}:</span>
+        <button onClick={() => loadPreset("rect")} className="rounded-full border border-graphite/15 px-3 py-1.5 text-sm hover:border-graphite">{t("Dreptunghi")}</button>
         <button onClick={() => loadPreset("L")} className="rounded-full border border-graphite/15 px-3 py-1.5 text-sm hover:border-graphite">L</button>
-        <button onClick={() => loadPreset("chamfer")} className="rounded-full border border-graphite/15 px-3 py-1.5 text-sm hover:border-graphite">Colț 45°</button>
+        <button onClick={() => loadPreset("chamfer")} className="rounded-full border border-graphite/15 px-3 py-1.5 text-sm hover:border-graphite">{t("Colț 45°")}</button>
         <label className="ml-auto flex items-center gap-2 text-xs text-muted">
-          <input type="checkbox" checked={freeAngle} onChange={(e) => setFreeAngle(e.target.checked)} /> unghi liber
+          <input type="checkbox" checked={freeAngle} onChange={(e) => setFreeAngle(e.target.checked)} /> {t("unghi liber")}
         </label>
       </div>
 
@@ -157,7 +160,7 @@ export default function PlanEditor() {
             <g>
               <line x1={pts[pts.length - 1].x} y1={pts[pts.length - 1].z} x2={hover.x} y2={hover.z} stroke="#b4562f" strokeWidth={4 * scale} strokeDasharray={`${12 * scale} ${8 * scale}`} />
               <text x={(pts[pts.length - 1].x + hover.x) / 2} y={(pts[pts.length - 1].z + hover.z) / 2 - 14 * scale} textAnchor="middle" fontSize={22 * scale} fill="#b4562f" fontWeight={600}>
-                {fmtM(Math.hypot(hover.x - pts[pts.length - 1].x, hover.z - pts[pts.length - 1].z))}
+                {t(fmtM(Math.hypot(hover.x - pts[pts.length - 1].x, hover.z - pts[pts.length - 1].z)))}
               </text>
             </g>
           )}
@@ -172,7 +175,7 @@ export default function PlanEditor() {
               <g key={`w${i}`}>
                 <g onClick={(e) => { e.stopPropagation(); if (closed) setEditWall(i); }} className={closed ? "cursor-pointer" : ""}>
                   <rect x={mx - 52 * scale} y={mz - 36 * scale} width={104 * scale} height={30 * scale} rx={15 * scale} className="fill-surface stroke-line" strokeWidth={scale} />
-                  <text x={mx} y={mz - 15 * scale} textAnchor="middle" fontSize={18 * scale} fill="currentColor" fontWeight={600}>{fmtM(L)}</text>
+                  <text x={mx} y={mz - 15 * scale} textAnchor="middle" fontSize={18 * scale} fill="currentColor" fontWeight={600}>{t(fmtM(L))}</text>
                 </g>
                 {closed && (
                   <g
@@ -219,12 +222,11 @@ export default function PlanEditor() {
         <div className="absolute left-3 bottom-3 right-3 sm:right-auto rounded-2xl bg-surface/90 backdrop-blur px-4 py-3 text-sm shadow-lg max-w-md">
           {closed ? (
             <p className="text-muted">
-              <b className="text-graphite">Trage</b> de colțuri · <b className="text-graphite">click pe o lungime</b> ca s-o scrii exact ·{" "}
-              <b className="text-graphite">＋</b> adaugă un colț · <b className="text-graphite">dublu-click</b> pe colț îl șterge
+              <Rich as="b" className="text-graphite" text={t("*Trage* de colțuri · *click pe o lungime* ca s-o scrii exact · *＋* adaugă un colț · *dublu-click* pe colț îl șterge")} />
             </p>
           ) : (
             <p className="text-muted">
-              Click pe fiecare colț al camerei. Închide forma dând click pe <b className="text-brick">primul punct</b>. Liniile se aliniază la 45° și 90°.
+              <Rich as="b" className="text-brick-ink" text={t("Click pe fiecare colț al camerei. Închide forma dând click pe *primul punct*. Liniile se aliniază la 45° și 90°.")} />
             </p>
           )}
         </div>
@@ -241,9 +243,9 @@ export default function PlanEditor() {
               }}
               className="rounded-2xl bg-surface p-5 shadow-2xl w-72"
             >
-              <p className="font-display text-xl">Perete {editWall + 1}</p>
+              <p className="font-display text-xl">{t(`Perete ${editWall + 1}`)}</p>
               <label className="block mt-3 text-sm">
-                Lungime exactă (cm)
+                {t("Lungime exactă (cm)")}
                 <input
                   autoFocus
                   name="len"
@@ -253,7 +255,7 @@ export default function PlanEditor() {
                   className="field"
                 />
               </label>
-              <button className="btn-primary w-full mt-4 !py-3">Aplică</button>
+              <button className="btn-primary w-full mt-4 !py-3">{t("Aplică")}</button>
             </form>
           </div>
         )}
@@ -261,18 +263,18 @@ export default function PlanEditor() {
 
       <div className="flex items-center gap-3 p-3 border-t border-line bg-surface/70 backdrop-blur">
         <p className="text-sm">
-          {pts.length} colțuri · <b>{area.toFixed(1).replace(".", ",")} m²</b>
+          {t("{n} colțuri", { n: pts.length })} · <b>{t(m2(area))}</b>
         </p>
         {!closed && pts.length >= 3 && (
-          <button onClick={() => setClosed(true)} className="rounded-full border border-graphite/20 px-4 py-2 text-sm">Închide forma</button>
+          <button onClick={() => setClosed(true)} className="rounded-full border border-graphite/20 px-4 py-2 text-sm">{t("Închide forma")}</button>
         )}
         {!closed && pts.length > 0 && (
-          <button onClick={() => setPts((s) => s.slice(0, -1))} className="rounded-full border border-graphite/20 px-4 py-2 text-sm">↶ Anulează punct</button>
+          <button onClick={() => setPts((s) => s.slice(0, -1))} className="rounded-full border border-graphite/20 px-4 py-2 text-sm">↶ {t("Anulează punct")}</button>
         )}
         <div className="ml-auto flex gap-2">
-          <button onClick={() => setPlanOpen(false)} className="rounded-full border border-graphite/20 px-5 py-2 text-sm">Renunță</button>
+          <button onClick={() => setPlanOpen(false)} className="rounded-full border border-graphite/20 px-5 py-2 text-sm">{t("Renunță")}</button>
           <button onClick={finish} disabled={!closed || pts.length < 3 || area < 1} className="rounded-full bg-brick text-white px-5 py-2 text-sm font-medium disabled:opacity-40">
-            Construiește în 3D →
+            {t("Construiește în 3D")} →
           </button>
         </div>
       </div>

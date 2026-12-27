@@ -1,15 +1,16 @@
 "use client";
 
-import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
+import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Html } from "@react-three/drei";
-import { createContext, useContext, useMemo, useRef } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useAllMaterials, useRoom, wallFinish, type Placed } from "@/lib/store";
 import { buildRoom, outwardNormal, polygonArea, pointInPolygon, wallLength, type Pt, type Wall } from "@/lib/shapes";
 import { getProduct } from "@/lib/catalog";
 import { tileTexture } from "@/lib/textures";
 import { FurnitureModel } from "./FurnitureModels";
-import { useTheme } from "@/lib/theme";
+import { light } from "@/lib/light";
+import { useT } from "@/components/Lang";
 
 const T = 0.12; // wall thickness, metres
 const CLAY = new THREE.Color("#b4562f");
@@ -130,6 +131,7 @@ function WallSegment({ seg }: { seg: Seg }) {
 }
 
 function WallLabel({ wall }: { wall: Wall }) {
+  const t = useT();
   const { H } = useContext(Ctx);
   const k = Math.floor((wall.pts.length - 1) / 2);
   const x = (wall.pts[k].x + wall.pts[k + 1].x) / 200;
@@ -137,7 +139,7 @@ function WallLabel({ wall }: { wall: Wall }) {
   return (
     <Html position={[x, H + 0.25, z]} center zIndexRange={[20, 0]}>
       <div className="whitespace-nowrap rounded-full bg-graphite text-lime text-xs px-3 py-1 shadow-lg pointer-events-none">
-        {wall.name} · {(wallLength(wall) / 100).toFixed(2).replace(".", ",")} m
+        {t(wall.name)} · {(wallLength(wall) / 100).toFixed(2).replace(".", t.lang === "ro" ? "," : ".")} m
       </div>
     </Html>
   );
@@ -179,6 +181,7 @@ const tmpPlane = new THREE.Plane();
 const UP = new THREE.Vector3(0, 1, 0);
 
 function Item({ item }: { item: Placed }) {
+  const t = useT();
   const { segs, H, outline } = useContext(Ctx);
   const { selection, select, updateItem, setDragging } = useRoom();
   const selected = selection?.kind === "item" && selection.id === item.id;
@@ -279,8 +282,8 @@ function Item({ item }: { item: Placed }) {
           )}
           <Html position={[0, labelY, item.mount === "wall" ? 0.1 : 0]} center zIndexRange={[20, 0]}>
             <div className="whitespace-nowrap rounded-full bg-brick text-white text-xs px-3 py-1 shadow-lg pointer-events-none">
-              {info.name} · {info.w}×{info.d}×{info.h} cm
-              {item.mount === "wall" && ` · la ${Math.round(item.y - info.h / 2)} cm de podea`}
+              {t(info.name)} · {info.w}×{info.d}×{info.h} cm
+              {item.mount === "wall" && t(" · la {h} cm de podea", { h: Math.round(item.y - info.h / 2) })}
             </div>
           </Html>
         </>
@@ -338,23 +341,44 @@ function Room() {
   );
 }
 
-export default function Scene() {
-  const dragging = useRoom((s) => s.dragging);
-  const dims = useRoom((s) => s.dims);
-  const narrow = typeof window !== "undefined" && window.innerWidth < 640;
-  const span = (Math.max(dims.width, dims.depth, 300) / 100) * (narrow ? 1.55 : 1);
-  const { dark } = useTheme();
+/** The light in the room follows the lever: the sun sets, then only the lamps you hung are left. */
+function Daylight() {
+  const scene = useThree((s) => s.scene);
+  const items = useRoom((s) => s.items);
+  const sun = useRef<THREE.DirectionalLight>(null);
+  const sky = useRef<THREE.HemisphereLight>(null);
+
+  useEffect(() => {
+    const ramp = (stops: [number, string][], t: number) => {
+      const i = Math.max(1, stops.findIndex(([at]) => t <= at));
+      const [a, from] = stops[i - 1], [b, to] = stops[i];
+      return new THREE.Color(from).lerp(new THREE.Color(to), (t - a) / (b - a));
+    };
+    const follow = () => {
+      const t = light().get(), { lerp } = THREE.MathUtils, high = Math.min(1, Math.abs(t - 0.4) / 0.45);
+      scene.background = ramp([[0, "#191816"], [0.38, "#6b4c54"], [0.5, "#c08a74"], [0.7, "#eacaaa"], [1, "#e9e2d6"]], t);
+      sun.current!.color = ramp([[0, "#8ea6d8"], [0.22, "#b48a8c"], [0.42, "#ff8f4a"], [0.7, "#ffdcb0"], [1, "#ffffff"]], t);
+      sun.current!.intensity = t < 0.25 ? lerp(0.25, 0.6, t / 0.25) : lerp(0.6, 1.5, Math.min(1, (t - 0.25) / 0.25));
+      sun.current!.position.set(lerp(9, 4, high), lerp(3.5, 8, high), lerp(6, 5, high)); // low at sunset, long shadows
+      sky.current!.color = ramp([[0, "#8c9ac0"], [0.4, "#d9b9b0"], [1, "#fff7ea"]], t);
+      sky.current!.intensity = lerp(0.34, 0.95, t);
+      const lamps = lerp(5, 1, Math.min(1, t / 0.6));
+      scene.traverse((o) => {
+        if (!(o instanceof THREE.PointLight)) return;
+        o.userData.base ??= o.intensity;
+        o.intensity = o.userData.base * lamps;
+      });
+    };
+    follow();
+    addEventListener("light", follow);
+    return () => removeEventListener("light", follow);
+  }, [scene, items]);
 
   return (
-    <Canvas
-      shadows
-      dpr={[1, 2]}
-      camera={{ position: [span * 0.9, span * 1.1, span * 1.25], fov: 42 }}
-      gl={{ preserveDrawingBuffer: true, antialias: true }}
-    >
-      <color attach="background" args={[dark ? "#191816" : "#e9e2d6"]} />
-      <hemisphereLight args={["#fff7ea", "#b9a88f", dark ? 0.8 : 0.95]} />
+    <>
+      <hemisphereLight ref={sky} args={["#fff7ea", "#b9a88f", 0.95]} />
       <directionalLight
+        ref={sun}
         position={[4, 8, 5]}
         intensity={1.5}
         castShadow
@@ -365,7 +389,25 @@ export default function Scene() {
         shadow-camera-bottom={-8}
         shadow-bias={-0.0004}
       />
+    </>
+  );
+}
+
+export default function Scene() {
+  const dragging = useRoom((s) => s.dragging);
+  const dims = useRoom((s) => s.dims);
+  const narrow = typeof window !== "undefined" && window.innerWidth < 640;
+  const span = (Math.max(dims.width, dims.depth, 300) / 100) * (narrow ? 1.55 : 1);
+
+  return (
+    <Canvas
+      shadows
+      dpr={[1, 2]}
+      camera={{ position: [span * 0.9, span * 1.1, span * 1.25], fov: 42 }}
+      gl={{ preserveDrawingBuffer: true, antialias: true }}
+    >
       <Room />
+      <Daylight />
       <ContactShadows position={[0, -0.01, 0]} opacity={0.35} scale={22} blur={2.5} far={4} />
       <OrbitControls makeDefault enabled={!dragging} target={[0, 0.8, 0]} maxPolarAngle={Math.PI / 2.1} minDistance={1.5} maxDistance={20} enableDamping />
     </Canvas>

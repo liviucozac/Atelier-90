@@ -13,6 +13,7 @@
   --color-muted: #6e675d;     /* Secondary text */
   --color-brick: #b4562f;     /* Cărămidă — accent, CTAs */
   --color-brick-dark: #8e4224;
+  --color-brick-ink: #b4562f; /* Brick as text: gets darker or lighter to stay readable */
   --color-olive: #6e7656;     /* Măslin — secondary accent, success */
   --color-ochre: #d9a441;     /* Ocru — highlights, badges */
   --color-line: #d6cdbf;      /* Borders on light backgrounds */
@@ -41,32 +42,14 @@ html {
   color-scheme: light;
 }
 
-/* ---------- Dark mode: same token names, night values ----------
-   Toggled by the .dark class on <html> (ThemeToggle). Components use tokens,
-   so nothing else needs dark: variants. */
-html.dark {
-  color-scheme: dark;
-  --color-lime: #141311;
-  --color-stone: #24221f;
-  --color-graphite: #eee8dd;
-  --color-muted: #a49b8e;
-  --color-line: #37332e;
-  --color-surface: #1c1b19;
-  --color-brick: #c4653b;
-  --color-brick-dark: #a24f2b;
-  --color-olive: #8c9672;
-  --color-cream: #141311;
-  --color-sand: #24221f;
-  --color-ink: #eee8dd;
-  --color-clay: #c4653b;
-  --color-clay-dark: #a24f2b;
-  --color-sage: #8c9672;
-}
+/* ---------- Light lever ----------
+   lib/light.ts writes these same tokens on <html> for every position of the lever,
+   and adds .dark below sunset. Components use tokens, so nothing else changes. */
+html.dark { color-scheme: dark; }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 body {
-  transition: background-color 0.35s, color 0.35s;
   background: var(--color-lime);
   color: var(--color-graphite);
   font-family: var(--font-sans);
@@ -103,9 +86,30 @@ input[type="range"] {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-graphite/20 px-7 py-4 font-medium transition-colors hover:border-graphite;
   }
   .eyebrow {
-    @apply text-xs uppercase tracking-[0.3em] text-brick;
+    @apply text-xs uppercase tracking-[0.3em] text-brick-ink;
   }
   .field {
     @apply mt-1.5 w-full rounded-xl border border-graphite/15 bg-lime/50 px-4 py-3 outline-none transition focus:border-brick focus:ring-4 focus:ring-brick/15;
   }
 }
+
+/* brick text on the always-dark blocks keeps its own colour */
+.bg-night { --color-brick-ink: #c4653b; }
+
+/* ---------- The lever itself ---------- */
+.lever { position: relative; display: flex; align-items: center; border: 1px solid var(--color-line); border-radius: 99px; background: var(--color-stone); color: var(--color-graphite); touch-action: none; user-select: none; -webkit-user-select: none; }
+.lever button { display: grid; place-items: center; width: 34px; height: 36px; cursor: pointer; }
+.lever svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lever-hit { height: 36px; padding: 0 8px; display: grid; align-items: center; cursor: grab; touch-action: none; border-radius: 8px; }
+.lever-hit:active { cursor: grabbing; }
+.lever-track { position: relative; width: clamp(58px, 8vw, 104px); height: 22px; }
+.lever-track::before { content: ""; position: absolute; inset: 8px -5px; border-radius: 3px; background: linear-gradient(90deg, #171512, #5d3a2c 38%, #d9853f 60%, #f6d9a0 82%, #fff8e6); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-graphite) 45%, transparent); }
+.lever-track i { position: absolute; top: -1px; left: calc(var(--level, 1) * 100%); width: 16px; height: 24px; margin-left: -8px; border-radius: 6px; background: repeating-linear-gradient(#0000 0 3px, #ffffff80 3px 4px) center / 8px 12px no-repeat, linear-gradient(#c96a41, #96451f); box-shadow: 0 2px 5px #0006, inset 0 1px 0 #ffffff59; }
+.lever-tip { position: absolute; top: calc(100% + 12px); right: 0; width: max-content; max-width: 200px; padding: 8px 12px; border-radius: 12px; background: var(--color-graphite); color: var(--color-lime); font-size: 14px; font-weight: 600; line-height: 1.3; box-shadow: 0 8px 22px #0004; animation: lever-tip 0.35s var(--ease-out-soft); }
+.lever-tip::before { content: ""; position: absolute; top: -5px; right: 26px; width: 12px; height: 12px; background: inherit; rotate: 45deg; }
+@keyframes lever-tip { from { opacity: 0; translate: 0 -8px; } }
+/* small phones: the logo makes room for the lever */
+@media (max-width: 480px) { .nav-logo [data-logo="line"] { display: none; } .nav-logo [data-logo="name"] { font-size: 1.12rem; } .nav-logo > span { gap: 7px; } .nav-logo svg { width: 32px; height: 32px; } }
+@media (min-width: 1024px) and (max-width: 1160px) { .nav-logo [data-logo="line"] { display: none; } }
+@media (max-width: 365px) { .nav-logo [data-logo="name"] { display: none; } }
+@media (max-width: 480px) { .lever button { width: 28px; } .lever-hit { padding: 0 6px; } .lever-track { width: clamp(44px, 14vw, 62px); } }
