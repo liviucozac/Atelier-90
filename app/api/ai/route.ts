@@ -59,6 +59,12 @@ const parse = (u?: string): Img | null => {
   return m ? { mime: m[1], data: m[2] } : null;
 };
 
+/** Lets the page know whether the real AI is switched on. */
+export const dynamic = "force-dynamic";
+export function GET() {
+  return NextResponse.json({ on: !!process.env.GEMINI_API_KEY });
+}
+
 export async function POST(req: Request) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return NextResponse.json({ error: "no_key" }, { status: 501 });

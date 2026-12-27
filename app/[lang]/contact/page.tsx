@@ -1,28 +1,32 @@
 "use client";
 
 import { useT } from "@/components/Lang";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import Reveal from "@/components/Reveal";
 import LeadForm from "@/components/LeadForm";
 
 const SLOTS = ["09:00", "12:00", "16:00"];
+// fixed public holidays in Romania
+const HOLIDAYS = ["1.1", "2.1", "6.1", "7.1", "24.1", "1.5", "1.6", "15.8", "30.11", "1.12", "25.12", "26.12"];
 const DAYS = ["Dum", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm"];
 
 export default function Contact() {
   const t = useT();
-  const days = useMemo(() => {
+  // the page is built in advance, so the dates are worked out in the visitor's browser
+  const [days, setDays] = useState<Date[]>([]);
+  useEffect(() => {
     const out: Date[] = [];
     const d = new Date();
     while (out.length < 6) {
       d.setDate(d.getDate() + 1);
-      if (d.getDay() !== 0) out.push(new Date(d));
+      if (d.getDay() !== 0 && !HOLIDAYS.includes(`${d.getDate()}.${d.getMonth() + 1}`)) out.push(new Date(d));
     }
-    return out;
+    setDays(out);
   }, []);
   const [day, setDay] = useState(0);
   const [slot, setSlot] = useState<string | null>(null);
-  const chosen = slot ? t("{day} {date}, ora {hour}", { day: DAYS[days[day].getDay()], date: `${days[day].getDate()}.${days[day].getMonth() + 1}`, hour: slot }) : "";
+  const chosen = slot && days[day] ? t("{day} {date}, ora {hour}", { day: DAYS[days[day].getDay()], date: `${days[day].getDate()}.${days[day].getMonth() + 1}`, hour: slot }) : "";
 
   return (
     <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8 grid lg:grid-cols-2 gap-7">
@@ -43,6 +47,7 @@ export default function Contact() {
         <div className="rounded-[2rem] bg-surface p-7 md:p-10 shadow-xl shadow-graphite/5">
           <h2 className="font-display text-2xl">{t("Programează o vizită")}</h2>
           <div className="mt-5 grid grid-cols-6 gap-2">
+            {!days.length && Array.from({ length: 6 }, (_, i) => <span key={i} className="h-[4.1rem] rounded-xl bg-lime/60" />)}
             {days.map((d, i) => (
               <button
                 key={i}

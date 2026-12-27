@@ -37,6 +37,11 @@ export function get3dShot(width = 1200): string | null {
   ctx.fillStyle = "#e9e2d6";
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.drawImage(canvas, 0, 0, c.width, c.height);
+  // the 3D room was never opened: one flat colour, so leave the picture out
+  const px = ctx.getImageData(0, 0, c.width, c.height).data;
+  let flat = true;
+  for (let i = 0; flat && i < px.length; i += 4 * 997) flat = Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]) < 6;
+  if (flat) return null;
   return c.toDataURL("image/jpeg", 0.85);
 }
 

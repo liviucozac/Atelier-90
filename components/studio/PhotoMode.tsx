@@ -3,19 +3,24 @@
 import { useT } from "@/components/Lang";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { DemoRoom, DEMO_H, DEMO_W, demoWalls } from "./DemoRoom";
+import { ItemDefs, Items, RoomShell, DEMO_H, DEMO_W, demoWalls } from "./DemoRoom";
+import { boxOf, furnish, inOrder, markedItems, mountOf, nameOf, newItem, request, snapSpot, startRoom, type DemoItem, type RoomId, type StyleId } from "@/lib/demo-room";
+import { inpaint } from "@/lib/inpaint";
 import { wallSwatches } from "@/lib/materials";
 import { useRoom, colorName } from "@/lib/store";
 import type { Vars } from "@/lib/i18n";
-import { catalog, getProduct, type FurnitureType } from "@/lib/catalog";
+import { catalog, getProduct, type FurnitureType, type Mount } from "@/lib/catalog";
 
-type Pic = { kind: "demo"; empty: boolean } | { kind: "img"; url: string; w: number; h: number };
+// The demo room is drawn; a visitor's photo is an image. Both can have objects placed on them.
+type Pic = { kind: "demo"; items: DemoItem[] } | { kind: "img"; url: string; w: number; h: number; items: DemoItem[] };
 type Region = { id: string; name: string; d: string; color: string | null };
 type P = { x: number; z: number };
 type Tool = "none" | "brush" | "walls" | "compare" | "place";
+type Snapshot = { pic: Pic; regions: Region[] };
+type Note = { text: string; vars?: Vars };
 type Mode = "empty" | "brush" | "custom" | "furnish" | "place";
 
-const STYLES = [
+const STYLES: { id: StyleId; label: string; en: string }[] = [
   { id: "modern", label: "Modern", en: "modern minimalist, clean lines, neutral palette with warm wood accents" },
   { id: "scandinav", label: "Scandinav", en: "Scandinavian, light oak, white and beige textiles, plants, cozy and airy" },
   { id: "clasic", label: "Clasic", en: "classic elegant, moldings-friendly furniture, rich fabrics, brass details" },
@@ -23,13 +28,15 @@ const STYLES = [
   { id: "japandi", label: "Japandi", en: "Japandi, low natural-wood furniture, linen, muted earthy tones, calm" },
   { id: "boho", label: "Boho", en: "bohemian, rattan, layered rugs, terracotta and green tones, many plants" },
 ];
-const ROOM_TYPES = [
+const ROOM_TYPES: { id: RoomId; label: string; en: string }[] = [
   { id: "living", label: "Living", en: "living room" },
   { id: "dormitor", label: "Dormitor", en: "bedroom" },
   { id: "bucatarie", label: "Bucătărie", en: "kitchen with dining area" },
   { id: "baie", label: "Baie", en: "bathroom" },
   { id: "birou", label: "Birou", en: "home office" },
 ];
+
+const NO_PRODUCT = { url: "", cut: "", ratio: 1, name: "", dims: "" };
 
 const PROMPTS = {
   empty:
@@ -48,8 +55,59 @@ function picSize(p: Pic) {
   return p.kind === "demo" ? { W: DEMO_W, H: DEMO_H } : { W: p.w, H: p.h };
 }
 
-function Picture({ pic }: { pic: Pic }) {
-  return pic.kind === "demo" ? <DemoRoom furnished={!pic.empty} /> : <image href={pic.url} width={pic.w} height={pic.h} preserveAspectRatio="none" />;
+const paintOf = (regions: Region[]) =>
+  regions.map((r) =>
+    r.color ? <path key={r.id} d={r.d} fill={r.color} fillRule="evenodd" opacity={0.9} style={{ mixBlendMode: "multiply", transition: "fill .4s" }} /> : null,
+  );
+
+/** Room, then wall paint, then objects: paint never covers the furniture. */
+function Picture({ pic, regions = [] }: { pic: Pic; regions?: Region[] }) {
+  return (
+    <>
+      <ItemDefs />
+      {pic.kind === "demo" ? <RoomShell /> : <image href={pic.url} width={pic.w} height={pic.h} preserveAspectRatio="none" />}
+      {paintOf(regions)}
+      <Items items={pic.items} demo={pic.kind === "demo"} f={unit(pic)} />
+    </>
+  );
+}
+
+const freshWalls = (): Region[] => demoWalls.map((w) => ({ ...w, color: null }));
+/** Objects are measured for a picture 1200 px wide; this is the factor for any other size. */
+const unit = (p: Pic) => (p.kind === "demo" ? 1 : Math.max(p.w, p.h) / DEMO_W);
+
+/** A product photo on a white background → the product alone, on transparent. */
+async function cutOut(file: File) {
+  const img = await loadImage(URL.createObjectURL(file));
+  const k = Math.min(1, 700 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  const w = (c.width = Math.max(1, Math.round(img.width * k))), h = (c.height = Math.max(1, Math.round(img.height * k)));
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  const url = c.toDataURL("image/jpeg", 0.88); // for the AI, which wants the whole photo
+  const d = ctx.getImageData(0, 0, w, h), px = d.data;
+  const white = (p: number) => Math.min(px[p * 4], px[p * 4 + 1], px[p * 4 + 2]) > 232;
+  const seen = new Uint8Array(w * h), queue: number[] = [];
+  const visit = (p: number) => { if (!seen[p] && white(p)) { seen[p] = 1; queue.push(p); } };
+  for (let x = 0; x < w; x++) { visit(x); visit((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { visit(y * w); visit(y * w + w - 1); }
+  while (queue.length) {
+    const p = queue.pop()!, x = p % w;
+    px[p * 4 + 3] = 0;
+    if (x) visit(p - 1);
+    if (x < w - 1) visit(p + 1);
+    if (p >= w) visit(p - w);
+    if (p < w * (h - 1)) visit(p + w);
+  }
+  let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!seen[y * w + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 - x0 < 8 || y1 - y0 < 8) return { url, cut: url, ratio: h / w }; // an all-white picture: use it as it is
+  ctx.putImageData(d, 0, 0);
+  const o = document.createElement("canvas");
+  o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext("2d")!.drawImage(c, -x0, -y0);
+  return { url, cut: o.toDataURL("image/png"), ratio: o.height / o.width };
 }
 
 async function loadImage(url: string) {
@@ -63,16 +121,18 @@ async function loadImage(url: string) {
 
 export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   const t = useT();
-  const [pic, setPic] = useState<Pic>({ kind: "demo", empty: false });
-  const [original, setOriginal] = useState<Pic>({ kind: "demo", empty: false });
-  const [history, setHistory] = useState<Pic[]>([]);
+  const [pic, setPic] = useState<Pic>(() => ({ kind: "demo", items: startRoom() }));
+  const [original, setOriginal] = useState<Pic>(pic);
+  const [history, setHistory] = useState<Snapshot[]>([]);
+  const [ai, setAi] = useState(false); // is there a Gemini key on the server?
+  const [sel, setSel] = useState<string | null>(null); // the object being moved or resized
   const [tool, setTool] = useState<Tool>("none");
   const [busy, setBusy] = useState(-1);
   const [STEPS, setSteps] = useState(STEPS_BY_MODE.remove);
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const [custom, setCustom] = useState("");
-  const [regions, setRegions] = useState<Region[]>([]);
-  const [active, setActive] = useState<string | null>(null);
+  const [regions, setRegions] = useState<Region[]>(freshWalls);
+  const [active, setActive] = useState<string | null>("back");
   const [drawing, setDrawing] = useState<P[] | null>(null);
   const [brushCount, setBrushCount] = useState(0);
   const [style, setStyle] = useState(STYLES[1].id);
@@ -80,7 +140,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   const [furnishExtra, setFurnishExtra] = useState("");
   const [marker, setMarker] = useState<{ x: number; y: number } | null>(null);
   const [placeWhat, setPlaceWhat] = useState<FurnitureType | "photo">("sofa");
-  const [product, setProduct] = useState<{ url: string; name: string; dims: string } | null>(null);
+  const [product, setProduct] = useState<{ url: string; cut: string; ratio: number; name: string; dims: string } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const rawRef = useRef<SVGSVGElement>(null);
   const brushRef = useRef<HTMLCanvasElement>(null);
@@ -91,69 +151,95 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   const rawBeforeRef = useRef<SVGSVGElement>(null);
 
   const { W, H } = picSize(pic);
+  const demo = pic.kind === "demo";
+  const local = !ai; // without a key everything below runs in the browser
+  const f = unit(pic);
+  const selected = pic.items.find((i) => i.id === sel) ?? null;
   const activeRegion = regions.find((r) => r.id === active);
   const stroke = Math.max(W, H) / 400;
 
   useEffect(() => {
+    fetch("/api/ai").then((r) => r.json()).then((j) => setAi(!!j.on)).catch(() => {});
+  }, []);
+
+  const clearBrush = () => {
     const c = brushRef.current;
     if (c) { c.width = W; c.height = H; }
     setBrushCount(0);
-  }, [W, H, pic]);
-
-  const commit = (next: Pic) => {
-    setHistory((h) => [...h, pic]);
-    setPic(next);
-    setRegions([]);
-    setActive(null);
-    setDrawing(null);
   };
+  useEffect(clearBrush, [W, H, pic.kind]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const remember = () => setHistory((h) => [...h, { pic, regions }]);
+
+  /** A new picture. Walls stay marked and painted unless the AI redrew everything. */
+  const commit = (next: Pic, walls: Region[] = regions) => {
+    remember();
+    setPic(next);
+    setRegions(walls);
+    setSel(null);
+    setDrawing(null);
+    clearBrush();
+  };
+  const withItems = (items: DemoItem[]): Pic => ({ ...pic, items });
 
   const undo = () => {
     const prev = history[history.length - 1];
     if (!prev) return;
     setHistory((h) => h.slice(0, -1));
-    setPic(prev);
-    setRegions([]);
+    setPic(prev.pic);
+    setRegions(prev.regions);
+    setSel(null);
+    setNote(null);
+    if (history.length === 1 && tool === "compare") setTool("none");
     pushLog(`photoundo:${Date.now()}`, "Poză – ai anulat ultima modificare");
   };
 
-  const loadDemo = () => {
-    const d: Pic = { kind: "demo", empty: false };
-    setPic(d); setOriginal(d); setHistory([]); setRegions([]); setTool("none"); setNote(null);
+  const begin = (p: Pic, walls: Region[]) => {
+    setPic(p); setOriginal(p); setHistory([]); setRegions(walls); setActive(walls[0]?.id ?? null); setTool("none"); setNote(null); setSel(null); setMarker(null); setDrawing(null);
+    clearBrush();
   };
+  const loadDemo = () => begin({ kind: "demo", items: startRoom() }, freshWalls());
 
-  const onUpload = async (f: File) => {
+  const cantOpen = () => setNote({ text: "Nu putem deschide fișierul. Încearcă o poză JPG sau PNG." });
+
+  const onUpload = async (file: File) => {
+    let img: HTMLImageElement;
+    try { img = await loadImage(URL.createObjectURL(file)); } catch { return cantOpen(); }
     // downscale to max 1600 px so uploads stay small
-    const img = await loadImage(URL.createObjectURL(f));
     const k = Math.min(1, 1600 / Math.max(img.width, img.height));
     const c = document.createElement("canvas");
     c.width = Math.round(img.width * k);
     c.height = Math.round(img.height * k);
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-    const p: Pic = { kind: "img", url: c.toDataURL("image/jpeg", 0.9), w: c.width, h: c.height };
-    setPic(p); setOriginal(p); setHistory([]); setRegions([]); setTool("none"); setNote(null);
+    begin({ kind: "img", url: c.toDataURL("image/jpeg", 0.9), w: c.width, h: c.height, items: [] }, []);
     pushLog(`photoupload:${Date.now()}`, "Ai încărcat o fotografie a camerei");
   };
 
-  /** Current picture → JPEG data URL, optionally with brush marks, painted walls and a placement marker. */
-  const rasterize = async (withBrush: boolean, withPaint = false, mark: { x: number; y: number } | null = null) => {
+  /** A picture with its painted walls and objects → canvas. The hidden svg holds everything that is drawn. */
+  const toCanvas = async (p: Pic, svgEl: SVGSVGElement | null, regs: Region[]) => {
+    const { W: w, H: h } = picSize(p);
     const c = document.createElement("canvas");
-    c.width = W; c.height = H;
+    c.width = w; c.height = h;
     const ctx = c.getContext("2d")!;
-    if (pic.kind === "demo") {
-      const xml = new XMLSerializer().serializeToString(rawRef.current!);
-      const img = await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml));
-      ctx.drawImage(img, 0, 0, W, H);
-    } else {
-      ctx.drawImage(await loadImage(pic.url), 0, 0, W, H);
-    }
-    if (withPaint) {
+    if (p.kind === "img") {
+      ctx.drawImage(await loadImage(p.url), 0, 0, w, h);
       ctx.save();
       ctx.globalCompositeOperation = "multiply";
       ctx.globalAlpha = 0.9;
-      for (const r of regions) if (r.color) { ctx.fillStyle = r.color; ctx.fill(new Path2D(r.d), "evenodd"); }
+      for (const r of regs) if (r.color) { ctx.fillStyle = r.color; ctx.fill(new Path2D(r.d), "evenodd"); }
       ctx.restore();
     }
+    if (svgEl && (p.kind === "demo" || p.items.length)) {
+      const xml = new XMLSerializer().serializeToString(svgEl);
+      ctx.drawImage(await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml)), 0, 0, w, h);
+    }
+    return c;
+  };
+
+  /** Current picture → JPEG for the AI, optionally with the brush marks and a placement marker. */
+  const rasterize = async (withBrush: boolean, withPaint = false, mark: { x: number; y: number } | null = null) => {
+    const c = await toCanvas(pic, rawRef.current, withPaint ? regions : []);
+    const ctx = c.getContext("2d")!;
     if (withBrush && brushRef.current) ctx.drawImage(brushRef.current, 0, 0);
     if (mark) {
       const R = Math.max(W, H) * 0.03;
@@ -166,28 +252,12 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
     return c.toDataURL("image/jpeg", 0.88);
   };
 
-  /** Any picture (+ optional painted walls) → JPEG, for the PDF. */
+  /** Any picture → a light JPEG, for the PDF. */
   const rasterizePic = async (p: Pic, svgEl: SVGSVGElement | null, regs: Region[]) => {
-    const { W: w, H: h } = picSize(p);
-    const c = document.createElement("canvas");
-    c.width = w; c.height = h;
-    const ctx = c.getContext("2d")!;
-    if (p.kind === "demo") {
-      if (!svgEl) return null;
-      const xml = new XMLSerializer().serializeToString(svgEl);
-      ctx.drawImage(await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml)), 0, 0, w, h);
-    } else ctx.drawImage(await loadImage(p.url), 0, 0, w, h);
-    ctx.globalCompositeOperation = "multiply";
-    ctx.globalAlpha = 0.9;
-    for (const r of regs) {
-      if (!r.color) continue;
-      ctx.fillStyle = r.color;
-      ctx.fill(new Path2D(r.d), "evenodd");
-    }
-    // keep the PDF light
-    const k = Math.min(1, 1000 / w);
+    const c = await toCanvas(p, svgEl, regs);
+    const k = Math.min(1, 1000 / c.width);
     const o = document.createElement("canvas");
-    o.width = Math.round(w * k); o.height = Math.round(h * k);
+    o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
     o.getContext("2d")!.drawImage(c, 0, 0, o.width, o.height);
     return o.toDataURL("image/jpeg", 0.82);
   };
@@ -196,11 +266,10 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
     const touched = history.length > 0 || regions.some((r) => r.color) || original.kind === "img";
     setPhotoReport(
       touched
-        ? async () => {
-            const before = await rasterizePic(original, rawBeforeRef.current, []);
-            const after = await rasterizePic(pic, rawRef.current, regions);
-            return before && after ? { before, after } : null;
-          }
+        ? async () => ({
+            before: await rasterizePic(original, rawBeforeRef.current, []),
+            after: await rasterizePic(pic, rawRef.current, regions),
+          })
         : null,
     );
   }, [pic, original, regions, history.length]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -225,7 +294,123 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
     return PROMPTS[mode];
   };
 
+  /** Without a key: the demo room is made of real objects, so every button still does what it says. */
+  const runLocal = async (mode: Mode) => {
+    setNote(null);
+    const wait = (ms: number) => new Promise((res) => setTimeout(res, ms));
+    const show = async (steps: string[], ms: number) => { setSteps(steps); setBusy(0); await wait(ms); };
+    try {
+      if (mode === "empty") {
+        await show(["Golim camera…"], 1100);
+        commit(withItems([]));
+        pushLog(`ai:${Date.now()}`, "Poză – ai golit camera");
+        setTool("compare");
+      } else if (mode === "furnish") {
+        await show(["Aranjăm piesele…"], 1100);
+        const room = furnish(roomType, style);
+        const wish = furnishExtra.trim() ? request(room, furnishExtra, style) : null;
+        commit(withItems(wish?.items ?? room), wish?.walls ? regions.map((r) => ({ ...r, color: wish.walls! })) : regions);
+        pushLog(`ai:${Date.now()}`, "Poză – ai mobilat camera: {room}, stil {style}{extra}", { room: ROOM_TYPES.find((x) => x.id === roomType)!.label, style: STYLES.find((x) => x.id === style)!.label, extra: furnishExtra.trim() ? ` (${furnishExtra.trim()})` : "" });
+        setTool("compare");
+        if (furnishExtra.trim() && !wish) setNote({ text: "Am mobilat camera, dar demo-ul n-a înțeles dorința scrisă. Încearcă de exemplu „canapea gri, covor mare”." });
+      } else if (mode === "custom") {
+        const change = request(pic.items, custom, style);
+        if (!change) {
+          const names = [...new Set(pic.items.map((i) => t(nameOf(i))))].join(", ");
+          return setNote({ text: names ? "Demo-ul înțelege cereri simple: scoate, adaugă, mută, înlocuiește sau schimbă culoarea. În cameră sunt acum: {list}." : "Demo-ul înțelege cereri simple. Camera e goală acum: încearcă „adaugă o canapea albastră”.", vars: { list: names } });
+        }
+        await show(["Aproape gata…"], 700);
+        commit(withItems(change.items), change.walls ? regions.map((r) => ({ ...r, color: change.walls! })) : regions);
+        pushLog(`ai:${Date.now()}`, "Poză – modificare: „{what}”", { what: custom });
+        setCustom("");
+        setTool("none");
+      } else if (mode === "brush") {
+        const px = brushRef.current!.getContext("2d")!.getImageData(0, 0, W, H).data;
+        const at = (x: number, y: number) => x < W && y < H && px[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 0;
+        const gone = markedItems(pic.items, at, demo, f);
+        if (gone.size) commit(withItems(pic.items.filter((i) => !gone.has(i.id))));
+        else if (pic.kind === "demo") return setNote({ text: "N-ai marcat niciun obiect. Pictează peste ce vrei să dispară." });
+        else {
+          await show(["Reconstruim pereții și podeaua…"], 60);
+          const c = document.createElement("canvas");
+          c.width = W; c.height = H;
+          const ctx = c.getContext("2d", { willReadFrequently: true })!;
+          ctx.drawImage(await loadImage(pic.url), 0, 0, W, H);
+          const data = ctx.getImageData(0, 0, W, H), mask = new Uint8Array(W * H);
+          for (let i = 0; i < mask.length; i++) mask[i] = px[i * 4 + 3] > 0 ? 1 : 0;
+          if (!(await inpaint(data, mask))) return setNote({ text: "Ai marcat prea mult din poză. Marchează doar obiectul și încearcă din nou." });
+          ctx.putImageData(data, 0, 0);
+          commit({ ...pic, url: c.toDataURL("image/jpeg", 0.92) });
+        }
+        pushLog(`ai:${Date.now()}`, "Poză – ai scos obiectele marcate");
+        setTool("none");
+      } else if (marker) {
+        const [w, , h] = (product?.dims ?? "").split(/[^\d.,]+/).filter(Boolean).map((v) => parseFloat(v.replace(",", ".")));
+        const photo = placeWhat === "photo" && product;
+        const mount: Mount = photo ? spotKind(marker) : mountOf(placeWhat);
+        const p = demo ? snapSpot(mount, marker.x, marker.y) : marker;
+        const width = w > 0 ? w : 70;
+        const item = newItem(placeWhat, p.x, p.y, style, photo ? { mount, url: product.cut, name: product.name, size: { w: width, h: h > 0 ? h : width * product.ratio } } : { mount });
+        commit(withItems([...pic.items, item]));
+        setSel(item.id);
+        setMarker(null);
+        pushLog(`ai:${Date.now()}`, "Poză – ai adăugat: {name}", { name: placeLabel() });
+      }
+    } catch {
+      setNote({ text: "Ceva n-a mers. Mai încearcă o dată." });
+    } finally {
+      setBusy(-1);
+    }
+  };
+
+  /** Where a product photo goes: on the ceiling, a wall or the floor, depending on the spot marked. */
+  const spotKind = (m: { x: number; y: number }): Mount => {
+    const y = m.y / H;
+    if (!demo) return y < 0.15 ? "ceiling" : y < 0.55 ? "wall" : "floor";
+    if (m.y < (m.x < 260 ? 0.423 * m.x : 110)) return "ceiling";
+    return m.y < (m.x < 260 ? 800 - 0.923 * m.x : 560) ? "wall" : "floor";
+  };
+
+  /* objects already in the picture: drag, resize, remove */
+  const grab = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null);
+  const change = (id: string, p: Partial<DemoItem>) => setPic((c) => ({ ...c, items: c.items.map((i) => (i.id === id ? { ...i, ...p } : i)) }));
+  const itemDown = (e: React.PointerEvent, i: DemoItem) => {
+    const p = toSvg(e);
+    if (!p) return;
+    e.stopPropagation();
+    // on a phone the first tap selects, so scrolling the page never moves the sofa
+    if (e.pointerType === "mouse" || sel === i.id) {
+      grab.current = { id: i.id, dx: i.x - p.x, dy: i.y - p.z, moved: false };
+      svgRef.current?.setPointerCapture(e.pointerId);
+    }
+    setSel(i.id);
+  };
+  const itemMove = (e: React.PointerEvent) => {
+    const g = grab.current, p = g && toSvg(e), it = g && pic.items.find((i) => i.id === g.id);
+    if (!g || !p || !it) return;
+    const x = Math.min(W, Math.max(0, p.x + g.dx)), y = Math.min(H, Math.max(0, p.z + g.dy));
+    if (!g.moved && Math.hypot(x - it.x, y - it.y) < 4 * f) return;
+    if (!g.moved) { remember(); g.moved = true; }
+    change(g.id, demo ? snapSpot(it.mount, x, y) : { x, y });
+  };
+  const itemUp = () => {
+    const it = grab.current?.moved && pic.items.find((i) => i.id === grab.current!.id);
+    if (it) pushLog(`photomove:${it.id}`, "Poză – ai mutat: {name}", { name: nameOf(it) });
+    grab.current = null;
+  };
+  const resize = (by: number) => {
+    if (!selected) return;
+    remember();
+    change(selected.id, { k: Math.min(4, Math.max(0.25, selected.k * by)) });
+  };
+  const removeSelected = () => {
+    if (!selected) return;
+    pushLog(`photodel:${selected.id}`, "Poză – ai scos: {name}", { name: nameOf(selected) });
+    commit(withItems(pic.items.filter((i) => i.id !== selected.id)));
+  };
+
   const runAI = async (mode: Mode) => {
+    if (local) return runLocal(mode);
     setNote(null);
     setSteps(STEPS_BY_MODE[mode === "furnish" || mode === "place" ? mode : "remove"]);
     setBusy(0);
@@ -237,44 +422,22 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
       const extra = mode === "place" && placeWhat === "photo" && product ? [product.url] : undefined;
       const r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, prompt, extra }) });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 501) {
-        // no API key configured → demo behaviour
-        if (pic.kind === "demo" && mode === "empty") {
-          await new Promise((res) => setTimeout(res, 1800));
-          commit({ kind: "demo", empty: true });
-          pushLog(`ai:${Date.now()}`, "Poză – ai golit camera: mobila și obiectele au fost scoase (AI)");
-          setRegions(demoWalls.map((w) => ({ ...w, color: null })));
-          setActive("back");
-          setTool("compare");
-          setNote("Mod demo: rezultat pregătit dinainte. Cu cheia Gemini activă, AI-ul lucrează pe orice poză.");
-        } else if (pic.kind === "demo" && mode === "furnish") {
-          await new Promise((res) => setTimeout(res, 1800));
-          commit({ kind: "demo", empty: false });
-          pushLog(`ai:${Date.now()}`, "Poză – ai mobilat camera cu AI ({style})", { style: STYLES.find((x) => x.id === style)!.label });
-          setTool("compare");
-          setNote("Mod demo: camera demo mobilată. Cu cheia Gemini activă, AI-ul mobilează orice poză în stilul ales.");
-        } else {
-          setNote("AI-ul nu e activat încă (lipsește cheia Gemini pe server). În demo funcționează „Golește tot” pe camera demo.");
-        }
-        return;
-      }
-      if (r.status === 429) return setNote("Prea multe cereri într-o oră. Încearcă puțin mai târziu.");
-      if (!r.ok || !j.image) return setNote("AI-ul n-a reușit de data asta. Mai încearcă o dată.");
+      if (r.status === 429) return setNote({ text: "Prea multe cereri într-o oră. Încearcă puțin mai târziu." });
+      if (!r.ok || !j.image) return setNote({ text: "AI-ul n-a reușit de data asta. Mai încearcă o dată." });
       const out = await loadImage(j.image);
-      commit({ kind: "img", url: j.image, w: out.width, h: out.height });
+      commit({ kind: "img", url: j.image, w: out.width, h: out.height, items: [] }, []);
       const logText: Record<Mode, [string, Vars?]> = {
         empty: ["Poză – ai golit camera: mobila și obiectele au fost scoase (AI)"],
         brush: ["Poză – ai scos obiectele marcate (AI)"],
         custom: ["Poză – modificare AI: „{what}”", { what: custom }],
-        furnish: ["Poză – ai mobilat camera cu AI: {room}, stil {style}{extra}", { room: ROOM_TYPES.find((x) => x.id === roomType)!.label, style: STYLES.find((x) => x.id === style)!.label, extra: furnishExtra.trim() ? ` („${furnishExtra.trim()}”)` : "" }],
+        furnish: ["Poză – ai mobilat camera cu AI: {room}, stil {style}{extra}", { room: ROOM_TYPES.find((x) => x.id === roomType)!.label, style: STYLES.find((x) => x.id === style)!.label, extra: furnishExtra.trim() ? ` (${furnishExtra.trim()})` : "" }],
         place: ["Poză – ai adăugat: {name} (AI)", { name: placeLabel() }],
       };
       pushLog(`ai:${Date.now()}`, ...logText[mode]);
       if (mode === "place") setMarker(null);
       setTool("compare");
-      if (brushRef.current) brushRef.current.getContext("2d")!.clearRect(0, 0, W, H);
     } catch {
-      setNote("Ceva n-a mers. Verifică conexiunea și încearcă din nou.");
+      setNote({ text: "Ceva n-a mers. Verifică conexiunea și încearcă din nou." });
     } finally {
       clearInterval(timer);
       setBusy(-1);
@@ -314,13 +477,14 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   };
 
   /* wall regions */
-  const toSvg = (e: React.MouseEvent): P | null => {
+  const toSvg = (e: { clientX: number; clientY: number }): P | null => {
     const m = svgRef.current?.getScreenCTM();
     if (!m) return null;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     return { x: p.x, z: p.y };
   };
   const closeShape = (pts: P[]) => {
+    remember();
     const id = `r${Date.now()}`;
     const d = "M" + pts.map((p) => `${p.x.toFixed(1)} ${p.z.toFixed(1)}`).join(" L") + " Z";
     setRegions((r) => [...r, { id, name: `Perete ${r.length + 1}`, d, color: wallSwatches[2].hex }]);
@@ -330,8 +494,9 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   };
   const onSvgClick = (e: React.MouseEvent) => {
     if (tool === "place") {
+      if (grab.current) return;
       const p = toSvg(e);
-      if (p) setMarker({ x: p.x, y: p.z });
+      if (p) { setMarker({ x: p.x, y: p.z }); setSel(null); }
       return;
     }
     if (tool !== "walls" || !drawing) return;
@@ -342,29 +507,49 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   };
   const setColor = (c: string) => {
     if (!active) return;
+    remember();
     setRegions((rs) => rs.map((r) => (r.id === active ? { ...r, color: c } : r)));
     const r = regions.find((x) => x.id === active);
     if (r) pushLog(`photopaint:${r.id}`, "Poză – {wall} vopsit: {color}", { wall: r.name, color: colorName(c) });
   };
 
-  const painted = regions.map((r) =>
-    r.color ? <path key={r.id} d={r.d} fill={r.color} fillRule="evenodd" opacity={0.9} style={{ mixBlendMode: "multiply", transition: "fill .4s" }} /> : null,
-  );
-
   const canCompare = history.length > 0;
+  const whole = ai || demo; // emptying and furnishing a visitor's own photo needs the real AI
+
+  // these tools need clicks on the picture, so make sure none of it is hidden under the menu
+  const frame = useRef<HTMLDivElement>(null);
+  const aiming = tool === "brush" || tool === "place" || !!drawing;
+  useEffect(() => {
+    if (!aiming) return;
+    const id = setTimeout(() => {
+      const top = frame.current?.getBoundingClientRect().top ?? 100;
+      if (top < 68) window.scrollBy({ top: top - 84, behavior: "smooth" });
+    }, 320); // after the panel has opened or closed
+    return () => clearTimeout(id);
+  }, [aiming, tool]);
+
+  const canGrab = tool === "none" || tool === "place";
+  const box = selected && boxOf(selected, demo, f);
 
   return (
     <div className="grid lg:grid-cols-[1fr_390px] gap-5">
-      {/* picture */}
-      <div className="self-start">
-        <div className="relative rounded-[1.75rem] overflow-hidden bg-stone shadow-xl shadow-graphite/10">
+      {/* picture: stays in sight while you go through the panel (upright photos would cover a phone) */}
+      <div className={`self-start z-10 lg:sticky lg:top-24 ${W > H ? "sticky top-[4.5rem]" : ""}`}>
+        <div ref={frame} className="relative rounded-[1.75rem] overflow-hidden bg-stone shadow-xl shadow-graphite/10">
           <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
             {tool === "compare" && canCompare ? (
-              <CompareView before={original} after={pic} painted={painted} />
+              <CompareView before={original} after={pic} regions={regions} />
             ) : (
-              <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={`absolute inset-0 w-full h-full ${(tool === "walls" && drawing) || tool === "place" ? "cursor-crosshair" : ""}`} onClick={onSvgClick}>
-                <Picture pic={pic} />
-                {painted}
+              <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={`absolute inset-0 w-full h-full ${(tool === "walls" && drawing) || tool === "place" ? "cursor-crosshair" : ""}`} onClick={onSvgClick} onPointerDown={() => tool === "none" && setSel(null)} onPointerMove={itemMove} onPointerUp={itemUp} onPointerCancel={itemUp}>
+                <Picture pic={pic} regions={regions} />
+                {canGrab &&
+                  inOrder(pic.items).map((i) => {
+                    // while placing, a click must reach the picture, so only the selected object can be held
+                    if (tool === "place" && i.id !== sel) return null;
+                    const b = boxOf(i, demo, f);
+                    return <rect key={i.id} data-item={i.type} x={b.x} y={b.y} width={b.w} height={b.h} fill="transparent" className="cursor-grab active:cursor-grabbing" style={{ touchAction: sel === i.id ? "none" : "auto" }} onPointerDown={(e) => itemDown(e, i)} onClick={(e) => e.stopPropagation()} />;
+                  })}
+                {canGrab && box && <rect x={box.x - 6 * f} y={box.y - 6 * f} width={box.w + 12 * f} height={box.h + 12 * f} rx={8 * f} fill="none" stroke="#b4562f" strokeWidth={stroke * 1.1} strokeDasharray={`${stroke * 4} ${stroke * 3}`} pointerEvents="none" />}
                 {tool === "walls" &&
                   regions.map((r) =>
                     r.id === active ? <path key={`o-${r.id}`} d={r.d} fill="none" fillRule="evenodd" stroke="#b4562f" strokeWidth={stroke * 1.4} strokeDasharray={`${stroke * 5} ${stroke * 3}`} /> : null,
@@ -410,22 +595,30 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
           </div>
         </div>
 
-        {/* hidden clean copy of the demo picture, used to rasterize it for the AI */}
-        {original.kind === "demo" && (
-          <svg ref={rawBeforeRef} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${DEMO_W} ${DEMO_H}`} width={DEMO_W} height={DEMO_H} className="hidden">
-            <Picture pic={original} />
-          </svg>
+        {/* under the picture, so it never covers the object */}
+        {canGrab && selected && busy < 0 && (
+          <div className="mt-2 mx-auto w-fit max-w-full flex items-center gap-1 rounded-full bg-surface p-1 pl-4 shadow-lg text-sm whitespace-nowrap">
+            <span className="truncate">{t(nameOf(selected))}</span>
+            <button onClick={() => resize(1 / 1.12)} aria-label={t("Mai mic")} className="w-9 h-9 rounded-full hover:bg-lime text-lg shrink-0">−</button>
+            <button onClick={() => resize(1.12)} aria-label={t("Mai mare")} className="w-9 h-9 rounded-full hover:bg-lime text-lg shrink-0">+</button>
+            <button onClick={removeSelected} className="h-9 rounded-full bg-brick text-white px-4 shrink-0">{t("Scoate")}</button>
+          </div>
         )}
-        {pic.kind === "demo" && (
-          <svg ref={rawRef} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="hidden">
-            <Picture pic={pic} />
-          </svg>
-        )}
+
+        {/* hidden clean copies, turned into images for the AI and the PDF */}
+        {[{ ref: rawBeforeRef, p: original, regs: [] as Region[] }, { ref: rawRef, p: pic, regs: regions }].map(({ ref, p, regs }, n) => {
+          const { W: w, H: h } = picSize(p);
+          return (
+            <svg key={n} ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="hidden">
+              {p.kind === "demo" ? <Picture pic={p} regions={regs} /> : <><ItemDefs /><Items items={p.items} demo={false} f={unit(p)} /></>}
+            </svg>
+          );
+        })}
 
         <AnimatePresence>
           {note && (
-            <motion.p initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 rounded-xl bg-ochre/15 px-4 py-3 text-sm">
-              {t(note)}
+            <motion.p initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} onClick={() => setNote(null)} className="cursor-pointer mt-3 rounded-xl px-4 py-3 text-sm bg-[color-mix(in_srgb,var(--color-ochre)_20%,var(--color-surface))]" data-note>
+              {t(note.text, note.vars)}
             </motion.p>
           )}
         </AnimatePresence>
@@ -439,18 +632,25 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
             <button onClick={loadDemo} className={`rounded-xl py-3 text-sm border-2 ${original.kind === "demo" ? "border-brick text-brick-ink" : "border-transparent bg-lime"}`}>{t("Cameră demo")}</button>
             <label className={`rounded-xl py-3 text-sm text-center cursor-pointer border-2 ${original.kind === "img" ? "border-brick text-brick-ink" : "border-transparent bg-lime"}`}>
               📷 {t("Poza ta")}
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) onUpload(file); }} />
             </label>
           </div>
+          {local && (
+            <p className="mt-2 text-xs text-muted">
+              {demo
+                ? t("În acest demo, camera exemplu e desenată din obiecte pe care le poți scoate, trage și schimba. Pe site-ul unui client, AI-ul face asta pe orice poză.")
+                : t("Poza rămâne pe dispozitivul tău, nu o trimitem nicăieri. Poți scoate obiecte mici, pune altele și vopsi pereții. Golirea completă și mobilarea cu AI merg în demo doar pe camera exemplu.")}
+            </p>
+          )}
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t("2 · Golește camera cu AI")}</p>
-          <motion.button whileTap={{ scale: 0.98 }} disabled={busy >= 0} onClick={() => runAI("empty")} className="btn-primary w-full mt-3 !py-3 disabled:opacity-50">
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t(whole ? "2 · Golește camera cu AI" : "2 · Scoate ce nu-ți place")}</p>
+          {whole && <motion.button whileTap={{ scale: 0.98 }} disabled={busy >= 0} onClick={() => runAI("empty")} className="btn-primary w-full mt-3 !py-3 disabled:opacity-50">
             ✦ {t("Golește tot")}
-          </motion.button>
+          </motion.button>}
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <button onClick={() => setTool(tool === "brush" ? "none" : "brush")} className={`rounded-full py-2.5 text-sm border-2 ${tool === "brush" ? "border-brick text-brick-ink bg-brick/5" : "border-graphite/10 hover:border-graphite/30"}`}>
+            <button onClick={() => { setTool(tool === "brush" ? "none" : "brush"); setSel(null); }} className={`rounded-full py-2.5 text-sm border-2 ${tool === "brush" ? "border-brick text-brick-ink bg-brick/5" : "border-graphite/10 hover:border-graphite/30"}`}>
               🖌 {t("Doar ce marchez")}
             </button>
             <button disabled={!history.length} onClick={undo} className="rounded-full py-2.5 text-sm border-2 border-graphite/10 hover:border-graphite/30 disabled:opacity-40">↶ {t("Anulează")}</button>
@@ -459,19 +659,19 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
             {tool === "brush" && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                 <div className="mt-2 rounded-xl bg-lime p-3 text-sm">
-                  <p className="text-muted">{t("Pictează cu degetul / mouse-ul peste obiectele pe care vrei să le scoți.")}</p>
+                  <p className="text-muted">{t("Pictează cu degetul / mouse-ul peste obiectele pe care vrei să le scoți.")}{!whole && <> {t("Merge cel mai bine la lucruri mici, pe perete sau pe podea.")}</>}</p>
                   <div className="mt-2 flex gap-2">
-                    <button onClick={() => { brushRef.current?.getContext("2d")!.clearRect(0, 0, W, H); setBrushCount(0); }} className="rounded-full border border-graphite/15 px-4 py-2">{t("Șterge marcajul")}</button>
+                    <button onClick={clearBrush} className="rounded-full border border-graphite/15 px-4 py-2">{t("Șterge marcajul")}</button>
                     <button disabled={!brushCount || busy >= 0} onClick={() => runAI("brush")} className="flex-1 rounded-full bg-brick text-white py-2 font-medium disabled:opacity-40">✦ {t("Scoate-le")}</button>
                   </div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-          <div className="mt-2 flex gap-2">
+          {whole && <form onSubmit={(e) => { e.preventDefault(); if (custom.trim().length >= 4 && busy < 0) runAI("custom"); }} className="mt-2 flex gap-2">
             <input value={custom} onChange={(e) => setCustom(e.target.value)} placeholder={t("Sau scrie: „scoate covorul și canapeaua”")} className="field !mt-0 !py-2.5 text-sm" />
-            <button disabled={custom.trim().length < 4 || busy >= 0} onClick={() => runAI("custom")} className="rounded-full bg-graphite text-lime px-4 text-sm disabled:opacity-40">✦</button>
-          </div>
+            <button disabled={custom.trim().length < 4 || busy >= 0} aria-label={t("Trimite")} className="rounded-full bg-graphite text-lime px-4 text-sm disabled:opacity-40">✦</button>
+          </form>}
           {canCompare && (
             <button onClick={() => setTool(tool === "compare" ? "none" : "compare")} className={`mt-2 w-full rounded-full py-2.5 text-sm border-2 ${tool === "compare" ? "border-brick text-brick-ink" : "border-graphite/10"}`}>
               ⇆ {t("Compară înainte / după")}
@@ -480,7 +680,8 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t("3 · Mobilează cu AI")}</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t(whole ? "3 · Mobilează cu AI" : "3 · Adaugă obiecte")}</p>
+          {whole && <>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {ROOM_TYPES.map((r) => (
               <button key={r.id} onClick={() => setRoomType(r.id)} className={`rounded-full px-3 py-1.5 text-xs border ${roomType === r.id ? "bg-graphite text-lime border-graphite" : "border-graphite/15 hover:border-graphite/40"}`}>
@@ -499,6 +700,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
           <motion.button whileTap={{ scale: 0.98 }} disabled={busy >= 0} onClick={() => runAI("furnish")} className="btn-accent w-full mt-2 !py-3 disabled:opacity-50">
             ✦ {t("Mobilează camera")}
           </motion.button>
+          </>}
 
           <button
             onClick={() => { setTool(tool === "place" ? "none" : "place"); setMarker(null); }}
@@ -525,34 +727,31 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
                   {placeWhat === "photo" && (
                     <div className="space-y-2">
                       <label className="flex items-center gap-3 rounded-xl border-2 border-dashed border-graphite/20 bg-surface px-3 py-2 cursor-pointer hover:border-brick">
-                        {product ? (
+                        {product?.url ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={product.url} alt="" className="w-12 h-12 rounded-lg object-contain bg-lime" />
                         ) : (
                           <span className="w-12 h-12 rounded-lg bg-lime flex items-center justify-center text-xl">📷</span>
                         )}
-                        <span className="text-xs text-muted">{product ? t("Altă poză") : t("Poza produsului (ex: de pe site-ul magazinului)")}</span>
+                        <span className="text-xs text-muted">{product?.url ? t("Altă poză") : t("Poza produsului (ex: de pe site-ul magazinului)")}</span>
                         <input
                           type="file"
                           accept="image/*"
                           className="hidden"
                           onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            const img = await loadImage(URL.createObjectURL(f));
-                            const k = Math.min(1, 900 / Math.max(img.width, img.height));
-                            const c = document.createElement("canvas");
-                            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-                            const ctx = c.getContext("2d")!;
-                            ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
-                            ctx.drawImage(img, 0, 0, c.width, c.height);
-                            setProduct({ url: c.toDataURL("image/jpeg", 0.88), name: product?.name ?? "", dims: product?.dims ?? "" });
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!file) return;
+                            try {
+                              const p = await cutOut(file);
+                              setProduct({ ...p, name: product?.name ?? "", dims: product?.dims ?? "" });
+                            } catch { cantOpen(); }
                           }}
                         />
                       </label>
                       <div className="grid grid-cols-2 gap-2">
-                        <input value={product?.name ?? ""} onChange={(e) => setProduct((p) => ({ url: p?.url ?? "", dims: p?.dims ?? "", name: e.target.value }))} placeholder={t("Nume (ex: plafonieră)")} className="field !mt-0 !py-2 text-xs" />
-                        <input value={product?.dims ?? ""} onChange={(e) => setProduct((p) => ({ url: p?.url ?? "", name: p?.name ?? "", dims: e.target.value }))} placeholder={t("Mărime, ex: 45×45×15")} className="field !mt-0 !py-2 text-xs" />
+                        <input value={product?.name ?? ""} onChange={(e) => setProduct((p) => ({ ...(p ?? NO_PRODUCT), name: e.target.value }))} placeholder={t("Nume (ex: plafonieră)")} className="field !mt-0 !py-2 text-xs" />
+                        <input value={product?.dims ?? ""} onChange={(e) => setProduct((p) => ({ ...(p ?? NO_PRODUCT), dims: e.target.value }))} placeholder={t("Mărime, ex: 45×45×15")} className="field !mt-0 !py-2 text-xs" />
                       </div>
                     </div>
                   )}
@@ -567,7 +766,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
               </motion.div>
             )}
           </AnimatePresence>
-          <p className="mt-2 text-xs text-muted">{t("Rezultatele AI sunt orientative: mărimile sunt aproximative. Pentru dimensiuni exacte, folosește camera 3D.")}</p>
+          <p className="mt-2 text-xs text-muted">{t(ai ? "Rezultatele AI sunt orientative: mărimile sunt aproximative. Pentru dimensiuni exacte, folosește camera 3D." : "Trage un obiect ca să-l muți. În poză mărimile sunt aproximative; pentru dimensiuni exacte, folosește camera 3D.")}</p>
         </div>
 
         <div>
@@ -637,7 +836,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   );
 }
 
-function CompareView({ before, after, painted }: { before: Pic; after: Pic; painted: React.ReactNode }) {
+function CompareView({ before, after, regions }: { before: Pic; after: Pic; regions: Region[] }) {
   const t = useT();
   const [v, setV] = useState(50);
   const { W, H } = picSize(after);
@@ -645,8 +844,7 @@ function CompareView({ before, after, painted }: { before: Pic; after: Pic; pain
   return (
     <div className="absolute inset-0">
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full">
-        <Picture pic={after} />
-        {painted}
+        <Picture pic={after} regions={regions} />
       </svg>
       <svg viewBox={`0 0 ${b.W} ${b.H}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full" style={{ clipPath: `inset(0 ${100 - v}% 0 0)` }}>
         <Picture pic={before} />

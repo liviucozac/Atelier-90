@@ -243,7 +243,7 @@ export default function RoomBuilder() {
     if (!url) return;
     const a = document.createElement("a");
     a.href = url;
-    a.download = "camera-mea-atelier-90.png";
+    a.download = t.lang === "ro" ? "camera-mea-atelier-90.png" : "my-room-atelier-90.png";
     a.click();
   };
 
@@ -284,7 +284,8 @@ export default function RoomBuilder() {
           </span>
         </div>
 
-        <div className="absolute bottom-4 right-4 flex flex-wrap justify-end gap-2">
+        {/* on a phone these make room for the options of whatever is selected */}
+        <div className={`absolute bottom-4 right-4 flex-wrap justify-end gap-2 ${selItem || selWall ? "hidden sm:flex" : "flex"}`}>
           <button onClick={() => s.setPlanOpen(true)} className="rounded-full bg-surface/90 backdrop-blur px-4 py-2 text-sm hover:bg-surface">✎ {t("Plan")}</button>
           <button onClick={download} className="rounded-full bg-surface/90 backdrop-blur px-4 py-2 text-sm hover:bg-surface">{t("Imagine")}</button>
           <button onClick={pdf} disabled={pdfBusy} className="rounded-full bg-graphite text-lime px-4 py-2 text-sm hover:opacity-85 disabled:opacity-60">{pdfBusy ? t("Se creează…") : t("⬇ PDF")}</button>
@@ -304,7 +305,7 @@ export default function RoomBuilder() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
-              className="absolute bottom-16 left-4 right-4 sm:right-auto sm:w-[22rem] max-h-[70%] overflow-y-auto rounded-2xl bg-surface/95 backdrop-blur p-4 shadow-2xl"
+              className="absolute z-10 bottom-3 left-3 right-3 max-h-[46%] p-3 sm:bottom-16 sm:left-4 sm:right-auto sm:w-[22rem] sm:max-h-[70%] sm:p-4 overflow-y-auto rounded-2xl bg-surface/95 backdrop-blur shadow-2xl"
             >
               {selWall && (() => {
                 const f = wallFinish(s, selWall.id);
@@ -312,7 +313,7 @@ export default function RoomBuilder() {
                   <>
                     <div className="flex items-center justify-between">
                       <p className="font-display text-lg">{t(selWall.name)}</p>
-                      <button onClick={() => s.select(null)} className="text-muted hover:text-graphite text-xl leading-none">×</button>
+                      <button onClick={() => s.select(null)} aria-label={t("Închide")} className="grid place-items-center w-9 h-9 -my-1 -mr-1 text-muted hover:text-graphite text-xl leading-none">×</button>
                     </div>
                     <div className="mt-3"><Label>{t("Vopsea")}</Label></div>
                     <div className="mt-2"><Swatches value={f.paint} onPick={(c) => s.paintWall(selWall.id, c)} /></div>
@@ -341,9 +342,9 @@ export default function RoomBuilder() {
                   <>
                     <div className="flex items-center justify-between">
                       <p className="font-display text-lg">{t(p.name)}</p>
-                      <button onClick={() => s.select(null)} className="text-muted hover:text-graphite text-xl leading-none">×</button>
+                      <button onClick={() => s.select(null)} aria-label={t("Închide")} className="grid place-items-center w-9 h-9 -my-1 -mr-1 text-muted hover:text-graphite text-xl leading-none">×</button>
                     </div>
-                    <p className="text-xs text-muted">{p.w}×{p.d}×{p.h} cm{p.price ? ` · ${t(p.price)}` : ""} · {p.mount === "wall" ? t("pe perete") : p.mount === "ceiling" ? t("pe tavan") : t("pe podea")}</p>
+                    <p className="hidden sm:block text-xs text-muted">{p.w}×{p.d}×{p.h} cm{p.price ? ` · ${t(p.price)}` : ""} · {p.mount === "wall" ? t("pe perete") : p.mount === "ceiling" ? t("pe tavan") : t("pe podea")}</p>
                     <div className="mt-3 flex gap-2">
                       {selItem.mount === "wall" ? (
                         <>
@@ -358,13 +359,13 @@ export default function RoomBuilder() {
                       )}
                       <button onClick={() => s.removeItem(selItem.id)} className="flex-1 rounded-full border border-brick-ink py-2 text-sm hover:bg-brick hover:text-white">{t("Șterge")}</button>
                     </div>
-                    <div className="mt-3"><Label>{t("Finisaj")}</Label></div>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-3 hidden sm:block"><Label>{t("Finisaj")}</Label></div>
+                    <div className="mt-3 sm:mt-2 flex justify-between sm:justify-start sm:flex-wrap sm:gap-2">
                       {furnitureColors.map((c) => (
-                        <button key={c} onClick={() => s.updateItem(selItem.id, { color: c })} className={`w-7 h-7 rounded-full border-2 ${selItem.color === c ? "border-graphite" : "border-white"} shadow-sm`} style={{ background: c }} />
+                        <button key={c} onClick={() => s.updateItem(selItem.id, { color: c })} className={`w-7 h-7 shrink-0 rounded-full border-2 ${selItem.color === c ? "border-graphite" : "border-white"} shadow-sm`} style={{ background: c }} />
                       ))}
                     </div>
-                    <p className="mt-3 text-xs text-muted">
+                    <p className="mt-3 hidden sm:block text-xs text-muted">
                       {selItem.mount === "wall" ? t("Trage-l pe orice perete, sus sau jos.") : selItem.mount === "ceiling" ? t("Trage-l oriunde pe tavan.") : t("Trage-l oriunde în cameră.")}
                     </p>
                   </>

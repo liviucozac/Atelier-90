@@ -137,7 +137,7 @@ function WallLabel({ wall }: { wall: Wall }) {
   const x = (wall.pts[k].x + wall.pts[k + 1].x) / 200;
   const z = (wall.pts[k].z + wall.pts[k + 1].z) / 200;
   return (
-    <Html position={[x, H + 0.25, z]} center zIndexRange={[20, 0]}>
+    <Html position={[x, H + 0.25, z]} center zIndexRange={[5, 0]}>
       <div className="whitespace-nowrap rounded-full bg-graphite text-lime text-xs px-3 py-1 shadow-lg pointer-events-none">
         {t(wall.name)} · {(wallLength(wall) / 100).toFixed(2).replace(".", t.lang === "ro" ? "," : ".")} m
       </div>
@@ -280,7 +280,7 @@ function Item({ item }: { item: Placed }) {
               <meshBasicMaterial color="#b4562f" transparent opacity={0.35} depthWrite={false} side={2} />
             </mesh>
           )}
-          <Html position={[0, labelY, item.mount === "wall" ? 0.1 : 0]} center zIndexRange={[20, 0]}>
+          <Html position={[0, labelY, item.mount === "wall" ? 0.1 : 0]} center zIndexRange={[5, 0]}>
             <div className="whitespace-nowrap rounded-full bg-brick text-white text-xs px-3 py-1 shadow-lg pointer-events-none">
               {t(info.name)} · {info.w}×{info.d}×{info.h} cm
               {item.mount === "wall" && t(" · la {h} cm de podea", { h: Math.round(item.y - info.h / 2) })}

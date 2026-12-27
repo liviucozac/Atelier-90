@@ -4,7 +4,7 @@
 // add corners on a wall (＋), or type an exact wall length. Units: cm.
 
 import { useT, Rich } from "@/components/Lang";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useRoom } from "@/lib/store";
 import { m2 } from "@/lib/cost";
@@ -42,6 +42,12 @@ export default function PlanEditor() {
   const [editWall, setEditWall] = useState<number | null>(null);
   const [freeAngle, setFreeAngle] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
+
+  // on a phone the button that opens this is further down the page, so bring the plan into view
+  useEffect(() => {
+    const el = document.getElementById("studio-3d");
+    if (el && el.getBoundingClientRect().top < 60) window.scrollTo({ top: scrollY + el.getBoundingClientRect().top - 76, behavior: "smooth" });
+  }, []);
 
   // viewport: 12 × 9 m work area (grows for bigger rooms). Recomputed only on purpose, so it never jumps while drawing.
   const calcView = (list: Pt[]) => {
