@@ -1,7 +1,8 @@
 import { translator, type Lang } from "@/lib/i18n";
 import { Link, Rich } from "@/components/Lang";
 import Reveal from "@/components/Reveal";
-import RoomArt, { palettes } from "@/components/RoomArt";
+import RoomArt from "@/components/RoomArt";
+import { Photo, RoomAfter, RoomBefore } from "@/components/RoomPhoto";
 import BeforeAfter from "@/components/BeforeAfter";
 import { processSteps, projects, services } from "@/lib/site";
 
@@ -17,12 +18,12 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           </Reveal>
           <Reveal delay={0.1}>
             <h1 className="mt-5 font-display text-5xl md:text-7xl leading-[1.03] tracking-tight">
-              <Rich text={t("Vezi camera *terminată* înainte să începem.")} className="text-brick-ink" />
+              <Rich text={t("Interioare proiectate la *milimetru*.")} className="text-brick-ink" />
             </h1>
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-6 text-lg text-muted max-w-md leading-relaxed">
-              {t("Desenează-ți camera în 3D, alege faianța, parchetul și culorile — și vezi pe loc cât material îți trebuie și cât costă. Apoi o facem reală.")}
+              {t("Proiectăm și executăm amenajări complete pentru apartamente și case. În Studio 3D configurezi încăperea la dimensiunile reale și primești necesarul de materiale, cu tot cu cost.")}
             </p>
           </Reveal>
           <Reveal delay={0.3} className="mt-4.5 flex flex-wrap gap-3">
@@ -32,19 +33,20 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <Link href="/oferta" className="btn-ghost">{t("Cere o ofertă")}</Link>
           </Reveal>
           <Reveal delay={0.4} className="mt-5 flex flex-wrap gap-x-4 gap-y-3 text-sm text-muted">
-            <span>✓ {t("Un singur om de contact")}</span>
-            <span>✓ {t("Ofertă detaliată, pe camera ta")}</span>
-            <span>✓ {t("Grafic de lucru clar")}</span>
+            <span>✓ {t("Manager de proiect dedicat")}</span>
+            <span>✓ {t("Deviz pe categorii de lucrări")}</span>
+            <span>✓ {t("Termen fix în contract")}</span>
           </Reveal>
         </div>
         <Reveal delay={0.15}>
           <BeforeAfter
-            initial={55}
+            initial={46}
+            sweep
             className="aspect-[4/3] rounded-[2rem] shadow-2xl shadow-graphite/20"
-            before={<RoomArt worn variant="living" className="w-full h-full" />}
-            after={<RoomArt palette={palettes.warm} variant="living" className="w-full h-full" />}
+            before={<Photo name="living-before" alt={t("Living înainte de renovare")} first sizes="(min-width: 1024px) 50vw, 100vw" />}
+            after={<Photo name="living-after" alt={t("Același living, după renovare")} first sizes="(min-width: 1024px) 50vw, 100vw" />}
           />
-          <p className="mt-3 text-xs text-muted text-center">{t("Trage de mâner ←")} →</p>
+          <p className="mt-3 text-xs text-muted text-center">{t("Glisează pentru comparație")}</p>
         </Reveal>
       </section>
 
@@ -52,19 +54,19 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       <section className="bg-night text-day relative overflow-hidden">
         <div className="mx-auto max-w-7xl px-5 md:px-8 py-12">
           <Reveal className="max-w-2xl">
-            <p className="eyebrow">{t("Studio 3D · gratuit")}</p>
+            <p className="eyebrow">{t("Studio 3D")}</p>
             <h2 className="mt-4 font-display text-4xl md:text-5xl leading-tight">
-              {t("Ca în The Sims. Doar că mobila chiar ajunge.")}
+              {t("Proiectul tău, vizualizat înainte de execuție.")}
             </h2>
             <p className="mt-5 text-day/70 text-lg">
-              {t("Construiește camera de la zero sau pornește de la o poză. Tu alegi, noi construim.")}
+              {t("Configurezi încăperea de la zero sau pornești de la o fotografie a spațiului existent.")}
             </p>
           </Reveal>
           <div className="mt-7 grid md:grid-cols-3 gap-5">
             {[
-              { n: "1", t: "Desenează camera", d: "Orice formă: colțuri la 45°, pereți curbi, forme în L. Dimensiuni reale, în cm." },
-              { n: "2", t: "Alege finisajele", d: "Faianță, gresie, parchet, culori — la scară reală. Lampa pe tavan, tabloul pe perete." },
-              { n: "3", t: "Vezi costul", d: "Calculatorul numără plăcile, pachetele de parchet și litrii de vopsea, plus 10% pentru tăieturi." },
+              { n: "1", t: "Planul încăperii", d: "Orice geometrie, inclusiv pereți curbi și colțuri la 45°. Cotele se introduc în centimetri." },
+              { n: "2", t: "Finisaje și mobilier", d: "Plăci ceramice, parchet, vopsitorii și corpuri de iluminat, reprezentate la scară reală." },
+              { n: "3", t: "Necesar de materiale", d: "Cantități și costuri calculate automat, cu 10% rezervă pentru pierderi la tăiere." },
             ].map((c, i) => (
               <Reveal key={c.n} delay={i * 0.1}>
                 <div className="h-full rounded-2xl bg-day/5 border border-day/10 p-7 hover:bg-day/10 transition-colors">
@@ -76,9 +78,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             ))}
           </div>
           <Reveal className="mt-6 flex flex-wrap gap-3">
-            <Link href="/studio" className="btn-accent">{t("Încearcă Studio 3D")}</Link>
+            <Link href="/studio" className="btn-accent">{t("Deschide Studio 3D")}</Link>
             <Link href="/studio?mod=poza" className="inline-flex items-center rounded-full border border-day/25 px-7 py-4 font-medium hover:bg-day hover:text-night transition-colors">
-              {t("Golește o cameră din poză, cu AI")}
+              {t("Pornește de la o fotografie")}
             </Link>
           </Reveal>
         </div>
@@ -87,7 +89,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* SERVICES */}
       <section className="mx-auto max-w-7xl px-5 md:px-8 py-12">
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <h2 className="font-display text-4xl md:text-5xl">{t("Ce facem")}</h2>
+          <h2 className="font-display text-4xl md:text-5xl">{t("Servicii")}</h2>
           <Link href="/servicii" className="text-brick-ink font-medium hover:underline">{t("Toate serviciile")} →</Link>
         </Reveal>
         <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -112,18 +114,18 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
         <div className="mx-auto max-w-7xl px-5 md:px-8 py-12">
           <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">{t("Înainte & după")}</p>
-              <h2 className="mt-3 font-display text-4xl md:text-5xl">{t("Lucrări recente")}</h2>
+              <p className="eyebrow">{t("Înainte și după")}</p>
+              <h2 className="mt-3 font-display text-4xl md:text-5xl">{t("Proiecte")}</h2>
             </div>
             <Link href="/proiecte" className="text-brick-ink font-medium hover:underline">{t("Toate proiectele")} →</Link>
           </Reveal>
           <div className="mt-6 grid md:grid-cols-3 gap-6">
-            {projects.slice(0, 3).map((p, i) => (
+            {projects.filter((p) => p.photo !== "living").slice(0, 3).map((p, i) => (
               <Reveal key={p.t} delay={i * 0.08}>
                 <BeforeAfter
                   className="aspect-[4/3] rounded-2xl"
-                  before={<RoomArt worn variant={p.v} className="w-full h-full" />}
-                  after={<RoomArt palette={p.p} variant={p.v} className="w-full h-full" />}
+                  before={<RoomBefore room={p} alt={t("Înainte")} />}
+                  after={<RoomAfter room={p} alt={t("După")} />}
                 />
                 <h3 className="mt-4 font-display text-2xl">{t(p.t)} · {p.area}</h3>
                 <p className="text-sm text-muted">{p.size} · {t(p.days)}</p>
@@ -136,7 +138,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       {/* PROCESS */}
       <section className="mx-auto max-w-7xl px-5 md:px-8 py-12">
         <Reveal>
-          <h2 className="font-display text-4xl md:text-5xl">{t("Cum lucrăm")}</h2>
+          <h2 className="font-display text-4xl md:text-5xl">{t("Etapele proiectului")}</h2>
         </Reveal>
         <div className="mt-6 grid md:grid-cols-4 gap-4">
           {processSteps.map((s, i) => (
@@ -155,11 +157,11 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
       <section className="mx-auto max-w-7xl px-5 md:px-8">
         <Reveal className="rounded-[2rem] bg-brick text-white p-10 md:p-16 grid md:grid-cols-[1.4fr_1fr] gap-4 items-center">
           <div>
-            <h2 className="font-display text-4xl md:text-5xl leading-tight">{t("Ai o cameră care cere o schimbare?")}</h2>
-            <p className="mt-4 text-white/80 text-lg">{t("Spune-ne ce vrei să faci. Primești un interval de preț pe loc și o ofertă detaliată după.")}</p>
+            <h2 className="font-display text-4xl md:text-5xl leading-tight">{t("Discutăm proiectul tău?")}</h2>
+            <p className="mt-4 text-white/80 text-lg">{t("Estimarea pentru manoperă este disponibilă online. Devizul final se stabilește după vizita tehnică.")}</p>
           </div>
           <div className="flex flex-wrap md:justify-end gap-3">
-            <Link href="/oferta" className="rounded-full bg-night text-day px-7 py-4 font-medium hover:bg-day hover:text-night transition-colors">{t("Calculează oferta")}</Link>
+            <Link href="/oferta" className="rounded-full bg-night text-day px-7 py-4 font-medium hover:bg-day hover:text-night transition-colors">{t("Estimează costul")}</Link>
             <Link href="/contact" className="rounded-full border border-white/40 px-7 py-4 font-medium hover:bg-surface hover:text-graphite transition-colors">{t("Contact")}</Link>
           </div>
         </Reveal>

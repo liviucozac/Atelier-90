@@ -75,8 +75,8 @@ export default function LeadForm({
               </label>
             )}
             <label className="block">
-              <span className="text-sm font-medium">{messageLabel ?? t("Ce vrei să facem?")}</span>
-              <textarea name="mesaj" rows={compact ? 2 : 4} className="field resize-none" placeholder={t("Ex: baie 6 m², vreau faianță nouă și cadă înlocuită cu duș")} />
+              <span className="text-sm font-medium">{messageLabel ?? t("Detalii despre proiect")}</span>
+              <textarea name="mesaj" rows={compact ? 2 : 4} className="field resize-none" placeholder={t("Ex.: baie de 6 m², placări noi, cabină de duș în locul căzii")} />
             </label>
             <motion.button whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }} disabled={state === "sending"} className="btn-primary w-full disabled:opacity-60">
               {state === "sending" ? t("Se trimite…") : (cta ?? t("Trimite"))}

@@ -3,7 +3,7 @@
 import { useT } from "@/components/Lang";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import RoomArt from "@/components/RoomArt";
+import { RoomAfter, RoomBefore } from "@/components/RoomPhoto";
 import BeforeAfter from "@/components/BeforeAfter";
 import Reveal from "@/components/Reveal";
 import { projects } from "@/lib/site";
@@ -19,8 +19,8 @@ export default function Proiecte() {
     <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8">
       <Reveal>
         <p className="eyebrow">{t("Proiecte")}</p>
-        <h1 className="mt-4 font-display text-5xl md:text-7xl">{t("Înainte & după.")}</h1>
-        <p className="mt-5 text-lg text-muted max-w-xl">{t("Trage de mâner pe fiecare poză ca să vezi transformarea.")}</p>
+        <h1 className="mt-4 font-display text-5xl md:text-7xl">{t("Proiecte finalizate")}</h1>
+        <p className="mt-5 text-lg text-muted max-w-xl">{t("Suprafață, durată și lucrări executate, pentru fiecare proiect.")}</p>
       </Reveal>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -49,8 +49,8 @@ export default function Proiecte() {
             >
               <BeforeAfter
                 className="aspect-[4/3] rounded-2xl"
-                before={<RoomArt worn variant={p.v} className="w-full h-full" />}
-                after={<RoomArt palette={p.p} variant={p.v} className="w-full h-full" />}
+                before={<RoomBefore room={p} alt={t("Înainte")} />}
+                after={<RoomAfter room={p} alt={t("După")} />}
               />
               <div className="mt-4 flex items-start justify-between gap-3">
                 <div>

@@ -11,7 +11,7 @@ export default function Footer() {
         <div className="md:col-span-2">
           <Logo light />
           <p className="mt-5 text-sm leading-relaxed max-w-sm">
-            {t("Amenajări interioare complete în București și Ilfov. De la primul plan desenat până la ultima priză montată — cu un singur om de contact.")}
+            {t("Proiectare și execuție de amenajări interioare, în București și Ilfov.")}
           </p>
         </div>
         <div className="text-sm space-y-2">
@@ -32,7 +32,7 @@ export default function Footer() {
         <div className="mx-auto max-w-7xl px-5 md:px-8 py-5 flex flex-col md:flex-row gap-2 justify-between text-xs text-day/45">
           <p>© {new Date().getFullYear()} {t("Atelier 90° · Amenajări interioare")}</p>
           <p>
-            {t("Concept by")} <span className="text-day/80">LCDev</span>
+            {t("Atelier 90° este un concept. Firma și proiectele sunt fictive.")} {t("Realizat de")} <span className="text-day/80">LCDev</span>
           </p>
         </div>
       </div>

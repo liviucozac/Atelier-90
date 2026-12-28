@@ -46,9 +46,9 @@ export default function Oferta() {
     <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8">
       <Reveal>
         <p className="eyebrow">{t("Ofertă")}</p>
-        <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04] max-w-3xl">{t("Cât costă? Află în 30 de secunde.")}</h1>
+        <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04] max-w-3xl">{t("Estimare de cost")}</h1>
         <p className="mt-5 text-lg text-muted max-w-xl">
-          {t("Bifează lucrările, pune suprafețele aproximative și vezi intervalul de preț pentru manoperă. Oferta exactă o primești după.")}
+          {t("Selectează lucrările și suprafețele. Estimarea acoperă manopera; devizul complet se întocmește după vizita tehnică.")}
         </p>
       </Reveal>
 
@@ -90,8 +90,8 @@ export default function Oferta() {
             );
           })}
           <p className="text-sm text-muted pt-2">
-            {t("Nu știi suprafețele?")}{" "}
-            <Link href="/studio" className="text-brick-ink underline">{t("Desenează camera în Studio 3D")}</Link> {t("— le calculează singur.")}
+            {t("Nu ai suprafețele exacte?")}{" "}
+            <Link href="/studio" className="text-brick-ink underline">{t("Introdu planul în Studio 3D")}</Link> {t("și se calculează automat.")}
           </p>
         </div>
 
@@ -101,10 +101,10 @@ export default function Oferta() {
             <motion.p key={`${total.a}-${total.b}`} initial={{ opacity: 0.4, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 font-display text-4xl md:text-5xl leading-tight">
               {total.b === 0 ? "—" : `${t(lei(total.a))} – ${t(lei(total.b))}`}
             </motion.p>
-            <p className="mt-4 text-sm text-day/60">{t("Orientativ, fără materiale și TVA. Prețul final depinde de starea suprafețelor.")}</p>
+            <p className="mt-4 text-sm text-day/60">{t("Valoare orientativă, fără materiale și TVA. Costul final depinde de starea suprafețelor existente.")}</p>
           </div>
           <div className="rounded-[2rem] bg-surface p-8 shadow-xl shadow-graphite/5">
-            <h2 className="font-display text-2xl">{t("Vreau oferta exactă")}</h2>
+            <h2 className="font-display text-2xl">{t("Solicită devizul complet")}</h2>
             <LeadForm source="Calculator ofertă" extra={summary} cta={t("Trimite cererea")} compact />
           </div>
         </div>

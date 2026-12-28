@@ -3,7 +3,7 @@ import { translator, type Lang } from "@/lib/i18n";
 import Logo, { LogoMark } from "@/components/brand/Logo";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }) {
-  return { title: `${translator((await params).lang)("Ghid de stil")} — Atelier 90°` };
+  return { title: `${translator((await params).lang)("Ghid de stil")} | Atelier 90°` };
 }
 
 const colors = [
@@ -75,7 +75,7 @@ export default async function StyleGuide({ params }: { params: Promise<{ lang: L
             <p className="eyebrow">{t("Manrope · text & interfață")}</p>
             <p className="mt-4 text-6xl leading-none font-semibold">{t("Aa Șș 123")}</p>
             <p className="mt-4 text-lg text-muted">
-              {t("Îți spunem costul înainte să ridicăm o pensulă. Un singur om de contact, de la plan la predare.")}
+              {t("Proiectare și execuție de amenajări interioare, cu deviz pe categorii de lucrări și termen fix în contract.")}
             </p>
           </div>
         </div>

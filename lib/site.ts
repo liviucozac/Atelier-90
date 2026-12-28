@@ -8,48 +8,48 @@ export const services = [
   {
     slug: "la-cheie",
     t: "Amenajări complete la cheie",
-    short: "Preluăm tot apartamentul, de la demolări la curățenia finală.",
-    d: "Un singur om de contact pentru tot: planificare, demolări, instalații prin parteneri autorizați, finisaje, montaj. Primești un grafic pe săptămâni și știi în fiecare zi ce se lucrează.",
+    short: "Proiectare, execuție și coordonare, până la recepție.",
+    d: "Coordonăm întregul proiect: demolări, instalații executate de parteneri autorizați, finisaje și montaj de mobilier. Un manager de proiect răspunde de buget, termen și calitate.",
     p: palettes.warm,
     v: "living" as RoomVariant,
   },
   {
     slug: "zugraveli",
-    t: "Zugrăveli & vopsitorii",
-    short: "Glet, șlefuit, lavabil — pereți drepți, culori curate.",
-    d: "Pregătim corect suprafața (reparații, glet, amorsă) și apoi vopsim. Alegi culoarea direct în Studio 3D, pe camera ta.",
+    t: "Zugrăveli și vopsitorii",
+    short: "Pregătirea suprafețelor, glet, vopsitorii lavabile și decorative.",
+    d: "Suprafețele sunt rectificate, gletuite și amorsate înainte de aplicarea vopselei. Nuanțele se verifică în Studio 3D, în lumina de zi și de seară.",
     p: palettes.sage,
     v: "bedroom" as RoomVariant,
   },
   {
     slug: "gresie-faianta",
-    t: "Gresie & faianță",
-    short: "Băi, bucătării, holuri — rosturi drepte, colțuri curate.",
-    d: "Montăm plăci de orice format, de la mozaic la 120×60. În Studio 3D vezi plăcile la dimensiunea reală și câte cutii îți trebuie.",
+    t: "Placări ceramice",
+    short: "Gresie, faianță și plăci de format mare, cu plan de montaj.",
+    d: "Montăm de la mozaic la plăci de 120×60 cm, după un plan care reduce tăieturile vizibile. Îmbinările la colț se execută la 45°.",
     p: palettes.stone,
     v: "bath" as RoomVariant,
   },
   {
     slug: "parchet",
-    t: "Parchet & pardoseli",
-    short: "Parchet laminat, triplustratificat, SPC, șapă.",
-    d: "Nivelăm, montăm și finisăm cu plinte asortate. Calculatorul din Studio îți spune câți m² și câte pachete.",
+    t: "Pardoseli",
+    short: "Parchet triplustratificat, laminat și SPC, pe suport nivelat.",
+    d: "Verificăm umiditatea și planeitatea șapei, nivelăm unde este cazul și montăm parchetul flotant sau lipit, cu plinte și profile de trecere.",
     p: palettes.blush,
     v: "living" as RoomVariant,
   },
   {
     slug: "rigips",
-    t: "Rigips & tavane false",
-    short: "Pereți despărțitori, nișe, tavane cu spoturi și bandă LED.",
-    d: "Schimbăm forma camerei fără zidărie: pereți noi, nișe pentru TV, tavane casetate sau cu iluminat ascuns.",
+    t: "Compartimentări și tavane",
+    short: "Pereți din gips-carton, nișe și tavane cu iluminat integrat.",
+    d: "Pereți despărțitori cu izolație fonică, nișe, mascări și tavane suspendate, cu spoturi sau bandă LED ascunsă.",
     p: palettes.night,
     v: "library" as RoomVariant,
   },
   {
     slug: "bai-bucatarii",
-    t: "Băi & bucătării",
-    short: "Cele mai complicate camere, făcute de la zero.",
-    d: "Coordonăm instalațiile, hidroizolația, faianța, obiectele sanitare și mobilierul. Totul pe un singur grafic.",
+    t: "Băi și bucătării",
+    short: "Instalații, hidroizolație, placări și mobilier la comandă.",
+    d: "Refacem instalațiile, aplicăm hidroizolație în două straturi și montăm placările, obiectele sanitare și mobilierul la comandă, pe un singur grafic de lucrări.",
     p: palettes.mustard,
     v: "kitchen" as RoomVariant,
   },
@@ -64,20 +64,22 @@ export type Project = {
   works: string[];
   p: RoomPalette;
   v: RoomVariant;
+  /** public/photos/<photo>-before.webp and -after.webp */
+  photo?: string;
 };
 
 export const projects: Project[] = [
-  { t: "Baie completă", area: "Drumul Taberei", kind: "Baie", size: "6 m²", days: "12 zile", works: ["Faianță 30×60", "Gresie 60×60", "Hidroizolație"], p: palettes.stone, v: "bath" },
-  { t: "Living open-space", area: "Militari", kind: "Living", size: "28 m²", days: "16 zile", works: ["Parchet stejar", "Tavan fals cu LED", "Zugrăveli"], p: palettes.warm, v: "living" },
-  { t: "Bucătărie nouă", area: "Titan", kind: "Bucătărie", size: "9 m²", days: "10 zile", works: ["Faianță metro", "Gresie", "Instalații"], p: palettes.sage, v: "kitchen" },
-  { t: "Dormitor matrimonial", area: "Berceni", kind: "Dormitor", size: "14 m²", days: "6 zile", works: ["Glet & lavabil", "Parchet", "Plinte"], p: palettes.blush, v: "bedroom" },
+  { t: "Baie", area: "Drumul Taberei", kind: "Baie", size: "6 m²", days: "12 zile", works: ["Faianță 30×60", "Gresie 60×60", "Hidroizolație"], p: palettes.stone, v: "bath" },
+  { t: "Living", area: "Militari", kind: "Living", size: "28 m²", days: "16 zile", works: ["Parchet stejar, spic", "Scafă cu LED", "Bibliotecă la comandă"], p: palettes.warm, v: "living", photo: "living" },
+  { t: "Bucătărie", area: "Titan", kind: "Bucătărie", size: "9 m²", days: "10 zile", works: ["Faianță metro", "Gresie", "Instalații"], p: palettes.sage, v: "kitchen" },
+  { t: "Dormitor matrimonial", area: "Berceni", kind: "Dormitor", size: "14 m²", days: "6 zile", works: ["Glet și lavabil", "Parchet", "Plinte"], p: palettes.blush, v: "bedroom" },
   { t: "Apartament 2 camere", area: "Pipera", kind: "La cheie", size: "54 m²", days: "38 zile", works: ["La cheie", "Rigips", "Toate finisajele"], p: palettes.night, v: "library" },
-  { t: "Bucătărie & hol", area: "Crângași", kind: "Bucătărie", size: "15 m²", days: "11 zile", works: ["Gresie hol", "Faianță", "Vopsitorie"], p: palettes.mustard, v: "kitchen" },
+  { t: "Bucătărie și hol", area: "Crângași", kind: "Bucătărie", size: "15 m²", days: "11 zile", works: ["Gresie hol", "Faianță", "Vopsitorie"], p: palettes.mustard, v: "kitchen" },
 ];
 
 export const processSteps = [
-  { n: "01", t: "Desenezi camera", d: "În Studio 3D sau la telefon cu noi. Dimensiuni, finisaje, mobilier." },
-  { n: "02", t: "Primești oferta", d: "Pe baza camerei tale: materiale, cantități, manoperă, termen." },
-  { n: "03", t: "Lucrăm după grafic", d: "Știi în fiecare zi ce se face. Poze cu progresul, pe WhatsApp." },
-  { n: "04", t: "Predăm curat", d: "Verificăm împreună fiecare detaliu. Curățenie inclusă." },
+  { n: "01", t: "Vizită tehnică", d: "Măsurători, evaluarea suprafețelor și a instalațiilor existente." },
+  { n: "02", t: "Proiect și deviz", d: "Plan 3D, specificația materialelor, manoperă și termen de execuție." },
+  { n: "03", t: "Execuție", d: "Grafic de lucrări pe săptămâni și raport foto după fiecare etapă." },
+  { n: "04", t: "Recepție", d: "Verificare pe listă de control, curățenie generală și garanție scrisă." },
 ];

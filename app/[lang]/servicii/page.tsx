@@ -5,7 +5,7 @@ import RoomArt from "@/components/RoomArt";
 import { services } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }) {
-  return { title: `${translator((await params).lang)("Servicii")} — Atelier 90°` };
+  return { title: `${translator((await params).lang)("Servicii")} | Atelier 90°` };
 }
 
 export default async function Servicii({ params }: { params: Promise<{ lang: Lang }> }) {
@@ -15,7 +15,7 @@ export default async function Servicii({ params }: { params: Promise<{ lang: Lan
       <Reveal>
         <p className="eyebrow">{t("Servicii")}</p>
         <h1 className="mt-4 font-display text-5xl md:text-7xl max-w-4xl leading-[1.04]">
-          <Rich text={t("De la un perete proaspăt vopsit la un apartament *la cheie*.")} className="text-brick-ink" />
+          <Rich text={t("Servicii de amenajare, de la finisaje la proiecte *la cheie*.")} className="text-brick-ink" />
         </h1>
       </Reveal>
 

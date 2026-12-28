@@ -32,9 +32,9 @@ export default function Contact() {
     <div className="mx-auto max-w-7xl px-5 md:px-8 pt-5 md:pt-8 grid lg:grid-cols-2 gap-7">
       <Reveal>
         <p className="eyebrow">{t("Contact")}</p>
-        <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04]">{t("Hai să vedem camera împreună.")}</h1>
+        <h1 className="mt-4 font-display text-5xl md:text-7xl leading-[1.04]">{t("Programează o vizită tehnică")}</h1>
         <p className="mt-6 text-lg text-muted max-w-md">
-          {t("Programează o vizită de evaluare sau lasă-ne un mesaj. Dacă ai desenat deja camera în Studio 3D, trimite-o de acolo — pornim de la ea.")}
+          {t("Vizita include măsurători și evaluarea spațiului. Proiectul realizat în Studio 3D poate fi trimis direct din aplicație.")}
         </p>
         <div className="mt-5 space-y-2 text-lg">
           <p>{t("București & Ilfov")}</p>
@@ -45,7 +45,7 @@ export default function Contact() {
 
       <Reveal delay={0.1}>
         <div className="rounded-[2rem] bg-surface p-7 md:p-10 shadow-xl shadow-graphite/5">
-          <h2 className="font-display text-2xl">{t("Programează o vizită")}</h2>
+          <h2 className="font-display text-2xl">{t("Data vizitei")}</h2>
           <div className="mt-5 grid grid-cols-6 gap-2">
             {!days.length && Array.from({ length: 6 }, (_, i) => <span key={i} className="h-[4.1rem] rounded-xl bg-lime/60" />)}
             {days.map((d, i) => (

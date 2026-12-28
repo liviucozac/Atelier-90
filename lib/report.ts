@@ -189,8 +189,8 @@ export async function downloadRoomReport(shot3d: string | null, lang: Lang) {
         fillColor: LIME,
         margin: [10, 8, 10, 8],
         stack: [
-          { text: t("Vrei să o facem reală?"), bold: true, fontSize: 12 },
-          { text: t("Trimite-ne camera din Studio 3D sau scrie-ne din pagina Contact."), margin: [0, 3, 0, 0] },
+          { text: t("Execuția proiectului"), bold: true, fontSize: 12 },
+          { text: t("Proiectul poate fi trimis din Studio 3D, împreună cu solicitarea de deviz."), margin: [0, 3, 0, 0] },
           { text: t("Estimare orientativă: nu scade ușile și ferestrele, nu include TVA. Culorile de pe ecran pot diferi de cele reale."), color: MUTED, fontSize: 8, margin: [0, 6, 0, 0] },
         ],
       }]],

@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   if (!isLang(lang)) return {};
   const t = translator(lang);
   return {
-    title: t("Atelier 90° — Amenajări interioare în București"),
-    description: t("Amenajări interioare complete în București: zugrăveli, gresie și faianță, parchet, rigips, băi și bucătării. Proiectează-ți camera în Studio 3D și vezi costul înainte să începem."),
+    title: t("Atelier 90°, amenajări interioare în București"),
+    description: t("Proiectare și execuție de amenajări interioare în București și Ilfov. Configurezi încăperea în Studio 3D, cu finisaje la scară reală și necesar de materiale."),
   };
 }
 

@@ -293,7 +293,7 @@ export default function RoomBuilder() {
             onClick={() => { setLastShot(shot(900)); setSendOpen(true); }}
             className="rounded-full bg-brick text-white px-4 py-2 text-sm font-medium hover:bg-brick-dark transition-colors"
           >
-            {t("Trimite camera mea")} →
+            {t("Trimite proiectul")} →
           </button>
         </div>
 
@@ -535,7 +535,7 @@ export default function RoomBuilder() {
                   <div className="flex justify-between"><span className="text-day/70 text-sm">{t("Materiale")}</span><span className="font-display text-2xl">{money(cost.materials)}</span></div>
                   <div className="flex justify-between mt-1"><span className="text-day/70 text-sm">{t("Manoperă (estimare)")}</span><span className="text-sm">{money(cost.labour.min)} – {money(cost.labour.max)}</span></div>
                 </div>
-                <p className="text-xs text-muted">{t("Calcul orientativ. Nu scade ușile și ferestrele. Prețurile exacte le primești în ofertă.")}</p>
+                <p className="text-xs text-muted">{t("Calcul orientativ, fără deducerea ușilor și a ferestrelor. Prețurile finale se stabilesc în deviz.")}</p>
                 <div className="rounded-2xl border border-line">
                   <button onClick={() => setShowLog((v) => !v)} className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium">
                     {t("Ce ai schimbat")} ({s.log.length})
@@ -556,7 +556,7 @@ export default function RoomBuilder() {
                   </AnimatePresence>
                 </div>
                 <button onClick={pdf} disabled={pdfBusy} className="btn-primary w-full disabled:opacity-60">{pdfBusy ? t("Se creează PDF-ul…") : t("⬇ Descarcă PDF cu camera ta")}</button>
-                <button onClick={() => { setLastShot(shot(900)); setSendOpen(true); }} className="btn-accent w-full">{t("Trimite camera pentru ofertă")}</button>
+                <button onClick={() => { setLastShot(shot(900)); setSendOpen(true); }} className="btn-accent w-full">{t("Trimite proiectul pentru deviz")}</button>
               </div>
             )}
           </motion.div>
@@ -576,8 +576,8 @@ export default function RoomBuilder() {
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="eyebrow">{t("Trimite camera mea")}</p>
-                  <h3 className="mt-2 font-display text-2xl">{t("Primim tot ce ai desenat")}</h3>
+                  <p className="eyebrow">{t("Trimite proiectul")}</p>
+                  <h3 className="mt-2 font-display text-2xl">{t("Trimite proiectul")}</h3>
                 </div>
                 <button onClick={() => setSendOpen(false)} className="text-2xl text-muted leading-none">×</button>
               </div>
@@ -591,7 +591,7 @@ export default function RoomBuilder() {
                 <button onClick={pdf} className="pt-1 text-brick-ink underline">⬇ {t("Păstrează și tu o copie (PDF)")}</button>
               </div>
               <div className="mt-4">
-                <LeadForm source="Studio 3D" extra={summary()} payload={() => ({ snapshot: lastShot, room: { dims: s.dims, walls: s.walls, defaultPaint: s.defaultPaint, floor: s.floor, items: s.items } })} cta={t("Trimite camera")} messageLabel={t("Ceva ce ar trebui să știm?")} compact />
+                <LeadForm source="Studio 3D" extra={summary()} payload={() => ({ snapshot: lastShot, room: { dims: s.dims, walls: s.walls, defaultPaint: s.defaultPaint, floor: s.floor, items: s.items } })} cta={t("Trimite camera")} messageLabel={t("Observații")} compact />
               </div>
             </motion.div>
           </motion.div>

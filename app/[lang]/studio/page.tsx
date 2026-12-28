@@ -22,7 +22,7 @@ export default function Studio() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
           <p className="eyebrow">{t("Studio 3D")}</p>
-          <h1 className="mt-3 font-display text-4xl md:text-6xl leading-tight">{t("Proiectează-ți camera.")}</h1>
+          <h1 className="mt-3 font-display text-4xl md:text-6xl leading-tight">{t("Configurator de interior")}</h1>
         </motion.div>
 
         <div className="flex rounded-full bg-surface p-1.5 shadow-lg shadow-ink/5 self-start md:self-auto">

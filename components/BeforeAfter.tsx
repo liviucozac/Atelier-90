@@ -1,22 +1,33 @@
 "use client";
 
 import { useT } from "./Lang";
-import { useState } from "react";
+import { animate } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 
-// Drag-to-compare slider. Pass any two nodes (illustrations now, <img>/<Image> for real photos later).
+// Drag-to-compare slider. Pass any two nodes of the same size.
 export default function BeforeAfter({
   before,
   after,
   className = "",
   initial = 50,
+  sweep = false,
 }: {
   before: React.ReactNode;
   after: React.ReactNode;
   className?: string;
   initial?: number;
+  /** opens on "before" and slides to its place once, to show that it moves */
+  sweep?: boolean;
 }) {
   const t = useT();
-  const [v, setV] = useState(initial);
+  const [v, setV] = useState(sweep ? 100 : initial);
+  const intro = useRef<{ stop: () => void } | null>(null);
+  useEffect(() => {
+    if (!sweep) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setV(initial);
+    intro.current = animate(100, initial, { delay: 0.9, duration: 1.8, ease: [0.65, 0, 0.35, 1], onUpdate: setV });
+    return () => intro.current?.stop();
+  }, [sweep, initial]);
   return (
     <div className={`relative overflow-hidden select-none ${className}`}>
       <div className="absolute inset-0">{after}</div>
@@ -35,7 +46,8 @@ export default function BeforeAfter({
         min={0}
         max={100}
         value={v}
-        onChange={(e) => setV(+e.target.value)}
+        onPointerDown={() => intro.current?.stop()}
+        onChange={(e) => { intro.current?.stop(); setV(+e.target.value); }}
         className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
         aria-label={t("Compară înainte și după")}
       />

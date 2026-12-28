@@ -329,7 +329,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
         const at = (x: number, y: number) => x < W && y < H && px[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] > 0;
         const gone = markedItems(pic.items, at, demo, f);
         if (gone.size) commit(withItems(pic.items.filter((i) => !gone.has(i.id))));
-        else if (pic.kind === "demo") return setNote({ text: "N-ai marcat niciun obiect. Pictează peste ce vrei să dispară." });
+        else if (pic.kind === "demo") return setNote({ text: "Niciun obiect marcat. Pictează peste obiectul pe care vrei să îl elimini." });
         else {
           await show(["Reconstruim pereții și podeaua…"], 60);
           const c = document.createElement("canvas");
@@ -645,7 +645,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
         </div>
 
         <div>
-          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t(whole ? "2 · Golește camera cu AI" : "2 · Scoate ce nu-ți place")}</p>
+          <p className="text-xs uppercase tracking-[0.15em] text-muted">{t(whole ? "2 · Golește camera cu AI" : "2 · Elimină obiecte")}</p>
           {whole && <motion.button whileTap={{ scale: 0.98 }} disabled={busy >= 0} onClick={() => runAI("empty")} className="btn-primary w-full mt-3 !py-3 disabled:opacity-50">
             ✦ {t("Golește tot")}
           </motion.button>}
@@ -659,7 +659,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
             {tool === "brush" && (
               <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                 <div className="mt-2 rounded-xl bg-lime p-3 text-sm">
-                  <p className="text-muted">{t("Pictează cu degetul / mouse-ul peste obiectele pe care vrei să le scoți.")}{!whole && <> {t("Merge cel mai bine la lucruri mici, pe perete sau pe podea.")}</>}</p>
+                  <p className="text-muted">{t("Marchează cu mouse-ul sau cu degetul obiectele de eliminat.")}{!whole && <> {t("Merge cel mai bine la lucruri mici, pe perete sau pe podea.")}</>}</p>
                   <div className="mt-2 flex gap-2">
                     <button onClick={clearBrush} className="rounded-full border border-graphite/15 px-4 py-2">{t("Șterge marcajul")}</button>
                     <button disabled={!brushCount || busy >= 0} onClick={() => runAI("brush")} className="flex-1 rounded-full bg-brick text-white py-2 font-medium disabled:opacity-40">✦ {t("Scoate-le")}</button>
