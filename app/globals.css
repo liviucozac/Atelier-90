@@ -117,3 +117,5 @@ input[type="range"] {
 /* room photos follow the light lever: day, a warm sunset in the middle, then night */
 .photo-night { opacity: calc(1 - var(--level, 1)); }
 .photo-sunset { background: linear-gradient(to top, #ff9a4d, #ff7a59); mix-blend-mode: soft-light; opacity: calc(var(--level, 1) * (1 - var(--level, 1)) * 1.8); pointer-events: none; }
+.sun-patch { opacity: calc(var(--level, 1) * .25); }
+.photo-dim { filter: brightness(calc(.72 + .28 * var(--level, 1))) sepia(calc((1 - var(--level, 1)) * .18)); }

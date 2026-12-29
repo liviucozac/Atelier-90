@@ -1,8 +1,7 @@
 import { translator, type Lang } from "@/lib/i18n";
 import { Link, Rich } from "@/components/Lang";
 import Reveal from "@/components/Reveal";
-import RoomArt from "@/components/RoomArt";
-import { Photo, RoomAfter, RoomBefore } from "@/components/RoomPhoto";
+import { Photo, RoomAfter, RoomBefore, ServicePhoto } from "@/components/RoomPhoto";
 import BeforeAfter from "@/components/BeforeAfter";
 import { processSteps, projects, services } from "@/lib/site";
 
@@ -97,7 +96,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
             <Reveal key={s.slug} delay={(i % 3) * 0.08}>
               <Link href={`/servicii#${s.slug}`} className="group block h-full rounded-2xl bg-stone/60 overflow-hidden hover:bg-surface hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
                 <div className="aspect-[16/9] overflow-hidden">
-                  <RoomArt palette={s.p} variant={s.v} className="w-full h-full group-hover:scale-105 transition-transform duration-700" />
+                  <ServicePhoto slug={s.slug} className="group-hover:scale-105 transition-transform duration-700" />
                 </div>
                 <div className="p-6">
                   <h3 className="font-display text-2xl">{t(s.t)}</h3>

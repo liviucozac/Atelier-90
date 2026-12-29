@@ -3,7 +3,7 @@
 import { useT } from "@/components/Lang";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ItemDefs, Items, RoomShell, DEMO_H, DEMO_W, demoWalls } from "./DemoRoom";
+import { ItemDefs, Night, Items, RoomShell, DEMO_H, DEMO_W, demoWalls } from "./DemoRoom";
 import { boxOf, clampSize, furnish, inOrder, markedItems, mountOf, nameOf, newItem, request, sizeRange, snapSpot, startRoom, type DemoItem, type RoomId, type StyleId } from "@/lib/demo-room";
 import { inpaint } from "@/lib/inpaint";
 import { wallSwatches } from "@/lib/materials";
@@ -61,13 +61,14 @@ const paintOf = (regions: Region[]) =>
   );
 
 /** Room, then wall paint, then objects: paint never covers the furniture. */
-function Picture({ pic, regions = [] }: { pic: Pic; regions?: Region[] }) {
+function Picture({ pic, regions = [], night = false }: { pic: Pic; regions?: Region[]; night?: boolean }) {
   return (
     <>
       <ItemDefs />
-      {pic.kind === "demo" ? <RoomShell /> : <image href={pic.url} width={pic.w} height={pic.h} preserveAspectRatio="none" />}
+      {pic.kind === "demo" ? <RoomShell night={night} /> : <image href={pic.url} width={pic.w} height={pic.h} preserveAspectRatio="none" />}
       {paintOf(regions)}
       <Items items={pic.items} demo={pic.kind === "demo"} f={unit(pic)} />
+      {night && pic.kind === "demo" && <Night items={pic.items} />}
     </>
   );
 }
@@ -545,7 +546,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
               <CompareView before={original} after={pic} regions={regions} />
             ) : (
               <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className={`absolute inset-0 w-full h-full ${(tool === "walls" && drawing) || tool === "place" ? "cursor-crosshair" : ""}`} onClick={onSvgClick} onPointerDown={() => tool === "none" && setSel(null)} onPointerMove={itemMove} onPointerUp={itemUp} onPointerCancel={itemUp}>
-                <Picture pic={pic} regions={regions} />
+                <Picture pic={pic} regions={regions} night />
                 {canGrab &&
                   inOrder(pic.items).map((i) => {
                     // while placing, a click must reach the picture, so only the selected object can be held
@@ -848,10 +849,10 @@ function CompareView({ before, after, regions }: { before: Pic; after: Pic; regi
   return (
     <div className="absolute inset-0">
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 w-full h-full">
-        <Picture pic={after} regions={regions} />
+        <Picture pic={after} regions={regions} night />
       </svg>
       <svg viewBox={`0 0 ${b.W} ${b.H}`} preserveAspectRatio="none" className="absolute inset-0 w-full h-full" style={{ clipPath: `inset(0 ${100 - v}% 0 0)` }}>
-        <Picture pic={before} />
+        <Picture pic={before} night />
       </svg>
       <div className="absolute inset-y-0 w-0.5 bg-white shadow pointer-events-none" style={{ left: `${v}%` }}>
         <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-sm text-night">⇆</div>

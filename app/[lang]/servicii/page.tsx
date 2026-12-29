@@ -1,7 +1,7 @@
 import { translator, type Lang } from "@/lib/i18n";
 import { Link, Rich } from "@/components/Lang";
 import Reveal from "@/components/Reveal";
-import RoomArt from "@/components/RoomArt";
+import { ServicePhoto } from "@/components/RoomPhoto";
 import { services } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Lang }> }) {
@@ -24,7 +24,7 @@ export default async function Servicii({ params }: { params: Promise<{ lang: Lan
           <section id={s.slug} key={s.slug} className={`scroll-mt-28 grid md:grid-cols-2 gap-5 md:gap-8 items-center ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}>
             <Reveal>
               <div className="rounded-[2rem] overflow-hidden aspect-[4/3] shadow-xl shadow-graphite/10">
-                <RoomArt palette={s.p} variant={s.v} className="w-full h-full hover:scale-105 transition-transform duration-700" />
+                <ServicePhoto slug={s.slug} sizes="(min-width: 1024px) 50vw, 100vw" className="hover:scale-105 transition-transform duration-700" />
               </div>
             </Reveal>
             <Reveal delay={0.1}>

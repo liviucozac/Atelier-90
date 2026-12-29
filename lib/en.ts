@@ -261,6 +261,12 @@ export const EN: Record<string, string> = {
   "{n} obiecte": "objects: {n}",
   "Păstrează și tu o copie (PDF)": "Keep a copy for yourself (PDF)",
   "Trimite camera": "Send the room",
+  "Trimite proiectul": "Send the project",
+  "Trimite proiectul pentru deviz": "Send the project for a quote",
+  "Observații": "Notes",
+  "Calcul orientativ, fără deducerea ușilor și a ferestrelor. Prețurile finale se stabilesc în deviz.": "Estimate only, doors and windows not deducted. Final prices are set in the quote.",
+  "Marchează cu mouse-ul sau cu degetul obiectele de eliminat.": "Use your mouse or finger to mark the objects to remove.",
+  "Proiectare și execuție de amenajări interioare, cu deviz pe categorii de lucrări și termen fix în contract.": "Interior design and renovation, with a quote broken down by type of work and a fixed deadline in the contract.",
 
   /* ---------- studio: plan ---------- */
   "Planul camerei": "Floor plan",

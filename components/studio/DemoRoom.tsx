@@ -2,7 +2,7 @@
 // in centimetres and placed by lib/demo-room.ts, so it can be removed, moved, recoloured or added.
 // Coordinates: 1200 × 800.
 
-import { inOrder, scaleAt, sizeOf, type DemoItem, type StyleId } from "@/lib/demo-room";
+import { boxOf, inOrder, scaleAt, sizeOf, type DemoItem, type SpriteType, type StyleId } from "@/lib/demo-room";
 
 export { DEMO_W, DEMO_H } from "@/lib/demo-room";
 
@@ -365,8 +365,66 @@ export function ItemDefs() {
   );
 }
 
+/* ---------- night ----------
+   Follows the light lever through --level (app/globals.css). It is only on the picture on screen;
+   the copies that go to the AI and into the PDF stay in daylight. */
+
+// the neighbours: x, top, width
+const BLOCKS = [[820, 296, 62], [886, 262, 70], [962, 312, 78]];
+// windows with somebody at home: block, column, row
+const LIT = [[0, 0, 1], [0, 2, 2], [0, 1, 4], [1, 1, 0], [1, 0, 2], [1, 2, 3], [1, 1, 5], [2, 0, 0], [2, 2, 1], [2, 1, 3], [2, 0, 4]];
+
+/** What the window shows after sunset. */
+const NightView = () => (
+  <g className="photo-night">
+    <defs>
+      <linearGradient id="dr-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0f1a36" /><stop offset="1" stopColor="#3b4468" /></linearGradient>
+    </defs>
+    <rect x="820" y="170" width="220" height="260" fill="url(#dr-dark)" />
+    {[[846, 204], [902, 190], [956, 226], [1012, 200], [990, 262]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.4" fill="#dfe6ff" />)}
+    {BLOCKS.map(([x, y, w]) => <rect key={x} x={x} y={y} width={w} height={430 - y} fill="#141a2c" />)}
+    {LIT.map(([b, col, row]) => <rect key={`${b}${col}${row}`} x={BLOCKS[b][0] + (b ? 8 : 14) + col * 22} y={BLOCKS[b][1] + 12 + row * 22} width="9" height="11" fill={(col + row) % 3 ? "#ffd184" : "#ffe9bd"} />)}
+  </g>
+);
+
+const LAMPS: Partial<Record<SpriteType, { up: number; r: number }>> = {
+  lamp: { up: 152, r: 860 }, sconce: { up: 0, r: 420 }, "pendant-globe": { up: -75, r: 860 }, "pendant-rattan": { up: -14, r: 860 }, "ceiling-spot": { up: -10, r: 620 },
+};
+
+/** Darkens the room and lets every lamp in it light its own surroundings. No lamp, no light. */
+export function Night({ items }: { items: DemoItem[] }) {
+  const lamps = items.flatMap((i) => {
+    const l = LAMPS[i.type];
+    if (!l) return [];
+    const s = scaleAt(i, true);
+    return [{ id: i.id, x: i.x, y: i.y - l.up * s, r: l.r * Math.sqrt(i.k), floor: i.type === "lamp" ? i.y : 0 }];
+  });
+  const shade = lamps.length ? "#5b5566" : "#4a5070";
+  const inFront = items.filter((i) => i.type !== "curtains").map((i) => ({ id: i.id, b: boxOf(i, true) })).filter(({ b }) => b.x < 1033 && b.x + b.w > 827 && b.y < 423 && b.y + b.h > 177);
+  return (
+    <g className="photo-night" style={{ mixBlendMode: "multiply", isolation: "isolate", pointerEvents: "none" }}>
+      <defs>
+        <radialGradient id="dr-pool"><stop offset="0" stopColor="#ffe8c2" /><stop offset="0.2" stopColor="#d9a670" /><stop offset="0.45" stopColor="#8a623f" /><stop offset="0.75" stopColor="#38261a" /><stop offset="1" stopColor="#000" /></radialGradient>
+        <clipPath id="dr-panes"><path d="M827 177 H926 V423 H827 Z M934 177 H1033 V423 H934 Z" /></clipPath>
+      </defs>
+      <rect width="1200" height="800" fill={shade} />
+      {/* the panes keep their own light, except behind an object */}
+      <g clipPath="url(#dr-panes)">
+        <rect x="820" y="170" width="220" height="260" fill="#fff" />
+        {inFront.map(({ id, b }) => <rect key={id} x={b.x} y={b.y} width={b.w} height={b.h} fill={shade} />)}
+      </g>
+      {lamps.map((l) => (
+        <g key={l.id} style={{ mixBlendMode: "screen" }}>
+          <circle cx={l.x} cy={l.y} r={l.r} fill="url(#dr-pool)" />
+          {l.floor > 0 && <ellipse cx={l.x} cy={l.floor} rx={l.r * 0.45} ry={l.r * 0.13} fill="url(#dr-pool)" opacity="0.5" style={{ mixBlendMode: "screen" }} />}
+        </g>
+      ))}
+    </g>
+  );
+}
+
 /** The empty room. */
-export function RoomShell() {
+export function RoomShell({ night = false }: { night?: boolean }) {
   return (
     <g>
       <defs>
@@ -404,11 +462,13 @@ export function RoomShell() {
 
       {/* window */}
       <rect x="820" y="170" width="220" height="260" fill="url(#dr-sky)" />
+      {BLOCKS.map(([x, y, w]) => <rect key={x} x={x} y={y} width={w} height={430 - y} fill="#c3ccd0" opacity="0.55" />)}
+      {night && <NightView />}
       <rect x="820" y="170" width="220" height="260" fill="none" stroke="#f7f5f1" strokeWidth="14" />
       <line x1="930" y1="170" x2="930" y2="430" stroke="#f7f5f1" strokeWidth="8" />
       <rect x="806" y="430" width="248" height="14" fill="#f7f5f1" />
       {/* light patch on floor */}
-      <polygon points="800,600 1060,600 1120,760 760,760" fill="#fff6e0" opacity="0.25" />
+      <polygon points="800,600 1060,600 1120,760 760,760" fill="#fff6e0" opacity="0.25" className={night ? "sun-patch" : undefined} />
     </g>
   );
 }

@@ -39,3 +39,8 @@ export const RoomBefore = ({ room, alt }: { room: Room; alt?: string }) =>
   room.photo ? <Photo name={`${room.photo}-before`} night={room.night} alt={alt} /> : <RoomArt worn variant={room.v} className="w-full h-full" />;
 export const RoomAfter = ({ room, alt }: { room: Room; alt?: string }) =>
   room.photo ? <Photo name={`${room.photo}-after`} night={room.night} alt={alt} /> : <RoomArt palette={room.p} variant={room.v} className="w-full h-full" />;
+
+/** A close-up of the work itself: public/photos/service-<slug>.webp. It only dims a little with the light lever. */
+export const ServicePhoto = ({ slug, sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw", className = "" }: { slug: string; sizes?: string; className?: string }) => (
+  <Shot name={`service-${slug}`} sizes={sizes} className={`photo-dim ${className}`} />
+);
