@@ -4,7 +4,7 @@ import { useT } from "@/components/Lang";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ItemDefs, Items, RoomShell, DEMO_H, DEMO_W, demoWalls } from "./DemoRoom";
-import { boxOf, furnish, inOrder, markedItems, mountOf, nameOf, newItem, request, snapSpot, startRoom, type DemoItem, type RoomId, type StyleId } from "@/lib/demo-room";
+import { boxOf, clampSize, furnish, inOrder, markedItems, mountOf, nameOf, newItem, request, sizeRange, snapSpot, startRoom, type DemoItem, type RoomId, type StyleId } from "@/lib/demo-room";
 import { inpaint } from "@/lib/inpaint";
 import { wallSwatches } from "@/lib/materials";
 import { useRoom, colorName } from "@/lib/store";
@@ -155,6 +155,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   const local = !ai; // without a key everything below runs in the browser
   const f = unit(pic);
   const selected = pic.items.find((i) => i.id === sel) ?? null;
+  const sizes = selected ? sizeRange(selected, demo, f, W, H) : [1, 1];
   const activeRegion = regions.find((r) => r.id === active);
   const stroke = Math.max(W, H) / 400;
 
@@ -351,6 +352,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
         const p = demo ? snapSpot(mount, marker.x, marker.y) : marker;
         const width = w > 0 ? w : 70;
         const item = newItem(placeWhat, p.x, p.y, style, photo ? { mount, url: product.cut, name: product.name, size: { w: width, h: h > 0 ? h : width * product.ratio } } : { mount });
+        item.k = clampSize(item, 1, demo, f, W, H); // a typed width of 5000 cm still has to fit in the room
         commit(withItems([...pic.items, item]));
         setSel(item.id);
         setMarker(null);
@@ -400,8 +402,10 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   };
   const resize = (by: number) => {
     if (!selected) return;
+    const k = clampSize(selected, selected.k * by, demo, f, W, H);
+    if (k === selected.k) return;
     remember();
-    change(selected.id, { k: Math.min(4, Math.max(0.25, selected.k * by)) });
+    change(selected.id, { k });
   };
   const removeSelected = () => {
     if (!selected) return;
@@ -599,8 +603,8 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
         {canGrab && selected && busy < 0 && (
           <div className="mt-2 mx-auto w-fit max-w-full flex items-center gap-1 rounded-full bg-surface p-1 pl-4 shadow-lg text-sm whitespace-nowrap">
             <span className="truncate">{t(nameOf(selected))}</span>
-            <button onClick={() => resize(1 / 1.12)} aria-label={t("Mai mic")} className="w-9 h-9 rounded-full hover:bg-lime text-lg shrink-0">−</button>
-            <button onClick={() => resize(1.12)} aria-label={t("Mai mare")} className="w-9 h-9 rounded-full hover:bg-lime text-lg shrink-0">+</button>
+            <button onClick={() => resize(1 / 1.12)} disabled={selected.k <= sizes[0]} aria-label={t("Mai mic")} className="w-9 h-9 rounded-full hover:bg-lime text-lg shrink-0 disabled:opacity-30 disabled:hover:bg-transparent">−</button>
+            <button onClick={() => resize(1.12)} disabled={selected.k >= sizes[1]} aria-label={t("Mai mare")} className="w-9 h-9 rounded-full hover:bg-lime text-lg shrink-0 disabled:opacity-30 disabled:hover:bg-transparent">+</button>
             <button onClick={removeSelected} className="h-9 rounded-full bg-brick text-white px-4 shrink-0">{t("Scoate")}</button>
           </div>
         )}

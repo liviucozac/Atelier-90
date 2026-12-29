@@ -66,11 +66,13 @@ export type Project = {
   v: RoomVariant;
   /** public/photos/<photo>-before.webp and -after.webp */
   photo?: string;
+  /** there are also -night.webp versions, for the light lever */
+  night?: boolean;
 };
 
 export const projects: Project[] = [
   { t: "Baie", area: "Drumul Taberei", kind: "Baie", size: "6 m²", days: "12 zile", works: ["Faianță 30×60", "Gresie 60×60", "Hidroizolație"], p: palettes.stone, v: "bath" },
-  { t: "Living", area: "Militari", kind: "Living", size: "28 m²", days: "16 zile", works: ["Parchet stejar, spic", "Scafă cu LED", "Bibliotecă la comandă"], p: palettes.warm, v: "living", photo: "living" },
+  { t: "Living", area: "Militari", kind: "Living", size: "28 m²", days: "16 zile", works: ["Parchet stejar, spic", "Scafă cu LED", "Bibliotecă la comandă"], p: palettes.warm, v: "living", photo: "living", night: true },
   { t: "Bucătărie", area: "Titan", kind: "Bucătărie", size: "9 m²", days: "10 zile", works: ["Faianță metro", "Gresie", "Instalații"], p: palettes.sage, v: "kitchen" },
   { t: "Dormitor matrimonial", area: "Berceni", kind: "Dormitor", size: "14 m²", days: "6 zile", works: ["Glet și lavabil", "Parchet", "Plinte"], p: palettes.blush, v: "bedroom" },
   { t: "Apartament 2 camere", area: "Pipera", kind: "La cheie", size: "54 m²", days: "38 zile", works: ["La cheie", "Rigips", "Toate finisajele"], p: palettes.night, v: "library" },

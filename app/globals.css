@@ -113,3 +113,7 @@ input[type="range"] {
 @media (min-width: 1024px) and (max-width: 1160px) { .nav-logo [data-logo="line"] { display: none; } }
 @media (max-width: 365px) { .nav-logo [data-logo="name"] { display: none; } }
 @media (max-width: 480px) { .lever button { width: 28px; } .lever-hit { padding: 0 6px; } .lever-track { width: clamp(44px, 14vw, 62px); } }
+
+/* room photos follow the light lever: day, a warm sunset in the middle, then night */
+.photo-night { opacity: calc(1 - var(--level, 1)); }
+.photo-sunset { background: linear-gradient(to top, #ff9a4d, #ff7a59); mix-blend-mode: soft-light; opacity: calc(var(--level, 1) * (1 - var(--level, 1)) * 1.8); pointer-events: none; }

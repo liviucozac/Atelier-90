@@ -13,7 +13,6 @@ import { light } from "@/lib/light";
 import { useT } from "@/components/Lang";
 
 const T = 0.12; // wall thickness, metres
-const CLAY = new THREE.Color("#b4562f");
 
 type Seg = {
   a: Pt; b: Pt; wall: Wall;
@@ -107,7 +106,8 @@ function WallSegment({ seg }: { seg: Seg }) {
       <group ref={group}>
         <mesh position={g.box} rotation={[0, g.rotY, 0]} castShadow receiveShadow onClick={onClick}>
           <boxGeometry args={[g.boxLen, H, T]} />
-          <meshStandardMaterial color={finish.paint} roughness={0.92} emissive={selected ? CLAY : "#000000"} emissiveIntensity={selected ? 0.16 : 0} />
+          {/* no tint when selected: the colour you pick must look like itself. The label and the red base line show the choice. */}
+          <meshStandardMaterial color={finish.paint} roughness={0.92} />
         </mesh>
         {tex && tileH > 0 && (
           // tile surface sits 3 mm in front of the inner wall face; plane faces into the room
@@ -118,7 +118,7 @@ function WallSegment({ seg }: { seg: Seg }) {
             receiveShadow
             onClick={onClick}
           >
-            <meshStandardMaterial map={tex} roughness={0.35} emissive={selected ? CLAY : "#000000"} emissiveIntensity={selected ? 0.12 : 0} />
+            <meshStandardMaterial map={tex} roughness={0.35} />
           </mesh>
         )}
       </group>

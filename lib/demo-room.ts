@@ -85,6 +85,29 @@ export function boxOf(i: DemoItem, demo: boolean, f = 1): Box {
   return { x: i.x - W / 2, y: top, w: W, h: (h + (i.type === "bed" ? 48 : 0)) * s };
 }
 
+/* ---------- sizes ----------
+   How far an object can be made smaller or bigger, so it stays something you could really buy. */
+const RANGE: Partial<Record<SpriteType, [number, number]>> = {
+  plant: [0.35, 1.5], rug: [0.6, 1.8], frame: [0.4, 1.8], mirror: [0.5, 1.7], tv: [0.6, 1.4], photo: [0.4, 2],
+};
+const ROOM_H = 260; // cm, nothing gets taller than the room
+
+/** Smallest and biggest size factor. In a visitor's own photo the scale is a guess, so there only the picture is the limit. */
+export function sizeRange(i: DemoItem, demo: boolean, f = 1, W = DEMO_W, H = DEMO_H): [number, number] {
+  const { w, h } = sizeOf(i);
+  if (demo) {
+    const [min, max] = RANGE[i.type] ?? [0.75, 1.35];
+    if (i.type === "photo") return [Math.min(min, ROOM_H / h, 420 / w), Math.min(max, ROOM_H / h, 420 / w)];
+    return [min, Math.max(1, Math.min(max, ROOM_H / h))];
+  }
+  const b = boxOf({ ...i, k: 1 }, false, f);
+  return [0.25, Math.min(4, (W * 0.9) / b.w, (H * 0.9) / b.h)];
+}
+export const clampSize = (i: DemoItem, k: number, demo: boolean, f = 1, W = DEMO_W, H = DEMO_H) => {
+  const [min, max] = sizeRange(i, demo, f, W, H);
+  return Math.min(max, Math.max(min, k));
+};
+
 /** Back to front: walls, rugs, ceiling, then the floor by distance. */
 const depth = (i: DemoItem) => (i.type === "curtains" ? 1 : i.mount === "wall" ? 2 : i.type === "rug" ? 3 : i.mount === "ceiling" ? 4 : 10 + i.y);
 export const inOrder = (items: DemoItem[]) => [...items].sort((a, b) => depth(a) - depth(b));
@@ -276,7 +299,7 @@ export function request(items: DemoItem[], raw: string, style: StyleId): Change 
     } else {
       for (const type of what) {
         if (verb === "add" || !list.some((i) => i.type === type)) for (let m = 0; m < (/\b(two|2|doua|doi)\b/.test(part) ? 2 : /\b(three|3|trei)\b/.test(part) ? 3 : 1); m++) add(type, null, c, k);
-        else list = list.map((i) => (i.type === type ? { ...i, color: c ?? i.color, k: k === 1 ? i.k : i.k * k } : i));
+        else list = list.map((i) => (i.type === type ? { ...i, color: c ?? i.color, k: k === 1 ? i.k : clampSize(i, i.k * k, true) } : i));
         hit = true;
       }
     }
