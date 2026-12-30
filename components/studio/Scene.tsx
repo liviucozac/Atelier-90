@@ -123,7 +123,7 @@ function WallSegment({ seg }: { seg: Seg }) {
         )}
       </group>
       <mesh position={[g.box.x, 0.03, g.box.z]} rotation={[0, g.rotY, 0]}>
-        <boxGeometry args={[g.boxLen, 0.06, T]} />
+        <boxGeometry args={[g.boxLen, 0.07, T + 0.016]} />
         <meshStandardMaterial color={selected ? "#b4562f" : "#d9d2c5"} />
       </mesh>
     </>

@@ -255,7 +255,7 @@ export default function RoomBuilder() {
       `Cameră: ${info.label}, ${m2(cost.floorArea)}, înălțime ${s.dims.height} cm, perimetru ${cost.perimeter.toFixed(2).replace(".", ",")} m`,
       `Pereți: ${walls.map((w) => { const f = wallFinish(s, w.id); const t = f.tile ? mats.find((m) => m.id === f.tile!.id)?.name + ` până la ${f.tile.height} cm` : ""; return `${w.name}: ${f.paint}${t ? " + " + t : ""}`; }).join("; ")}`,
       `Pardoseală: ${mats.find((m) => m.id === s.floor)?.name}`,
-      `Obiecte: ${s.items.map((i) => getProduct(i.type).name).join(", ") || "—"}`,
+      `Obiecte: ${s.sample ? "— (mobilierul de exemplu, nemodificat)" : s.items.map((i) => getProduct(i.type).name).join(", ") || "—"}`,
       ...cost.lines.map((l) => `${l.label}: ${m2(l.area)} → ${l.qty} ≈ ${lei(l.cost)}`),
       `Materiale ≈ ${lei(cost.materials)} · Manoperă ≈ ${lei(cost.labour.min)}–${lei(cost.labour.max)}`,
       `Istoric modificări:`,
@@ -279,7 +279,13 @@ export default function RoomBuilder() {
           <motion.span key={Math.round(cost.materials)} initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="rounded-full bg-graphite text-lime px-3 py-1.5 text-xs font-medium">
             {t("Materiale ≈")} {money(cost.materials)}
           </motion.span>
-          <span className="rounded-full bg-surface/80 backdrop-blur px-3 py-1.5 text-xs text-muted hidden xl:inline">
+          <button
+            onClick={s.items.length ? s.emptyRoom : s.refill}
+            className="pointer-events-auto rounded-full bg-surface/90 backdrop-blur px-3 py-1.5 text-xs font-medium hover:bg-brick hover:text-white transition-colors"
+          >
+            {s.items.length ? t("Golește camera") : s.stash ? t("Adu mobilierul înapoi") : t("Mobilează camera")}
+          </button>
+          <span className="rounded-full bg-surface/80 backdrop-blur px-3 py-1.5 text-xs text-muted hidden 2xl:inline">
             {t("Trage = rotește · scroll = zoom · click pe perete = finisaj · trage obiectele unde vrei")}
           </span>
         </div>

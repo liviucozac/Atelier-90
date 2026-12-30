@@ -5,7 +5,7 @@
 export type Mount = "floor" | "wall" | "ceiling";
 
 export type FurnitureType =
-  | "bookshelf" | "sofa" | "armchair" | "bed" | "nightstand" | "table" | "lamp" | "plant" | "rug"
+  | "bookshelf" | "sofa" | "armchair" | "bed" | "nightstand" | "table" | "coffee-table" | "lamp" | "plant" | "rug"
   | "bathtub" | "vanity" | "kitchen"
   | "pendant-rattan" | "pendant-globe" | "ceiling-spot"
   | "frame" | "mirror" | "tv" | "wall-shelf" | "sconce";
@@ -29,6 +29,7 @@ export const catalog: CatalogItem[] = [
   { type: "bed", name: "Pat dublu", group: "Mobilier", mount: "floor", w: 166, d: 210, h: 100, color: "#d8cbb8", price: "3.600 lei" },
   { type: "nightstand", name: "Noptieră", group: "Mobilier", mount: "floor", w: 45, d: 40, h: 52, color: "#7a5a3e", price: "520 lei" },
   { type: "table", name: "Masă dining", group: "Mobilier", mount: "floor", w: 160, d: 90, h: 75, color: "#a27b55", price: "2.300 lei" },
+  { type: "coffee-table", name: "Măsuță de cafea", group: "Mobilier", mount: "floor", w: 80, d: 80, h: 38, color: "#7a5a3e", price: "640 lei" },
   { type: "lamp", name: "Lampadar", group: "Mobilier", mount: "floor", w: 40, d: 40, h: 170, color: "#2f2a25", price: "680 lei" },
   { type: "plant", name: "Plantă decorativă", group: "Mobilier", mount: "floor", w: 45, d: 45, h: 120, color: "#3e3a35", price: "260 lei" },
   { type: "rug", name: "Covor", group: "Mobilier", mount: "floor", w: 200, d: 140, h: 1, color: "#c9b79c", price: "900 lei" },

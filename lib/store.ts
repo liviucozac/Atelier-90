@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { buildRoom, outwardNormal, polygonArea, wallLength, type Pt, type RoomDims } from "./shapes";
 import type { Vars } from "./i18n";
 import { getProduct, type FurnitureType, type Mount } from "./catalog";
+import { fitItems, sampleFor, sampleItems, sampleWalls } from "./sample-room";
 import { materials as baseMaterials, wallSwatches, groutColors, type Material } from "./materials";
 
 /** text has {places} filled by vars. The panel and the PDF translate both. */
@@ -25,6 +26,10 @@ type State = {
   grout: string;
   customMaterials: Material[];
   items: Placed[];
+  /** still the furniture the Studio opened with, nobody touched it */
+  sample: boolean;
+  /** what was in the room before it was emptied, so one tap brings it back */
+  stash: Placed[] | null;
   selection: Selection;
   dragging: boolean;
   planOpen: boolean;
@@ -47,17 +52,20 @@ type State = {
   removeItem: (id: string) => void;
   select: (s: Selection) => void;
   setDragging: (v: boolean) => void;
-  reset: () => void;
+  emptyRoom: () => void;
+  refill: () => void;
 };
 
 const initial = {
   dims: { shape: "chamfer" as const, width: 480, depth: 400, height: 270, cut: 140 } as RoomDims,
   defaultPaint: "#f3efe7",
-  walls: {} as Record<string, Partial<WallFinish>>,
+  walls: sampleWalls,
   floor: "parchet-stejar",
   grout: "#a7a39b",
   customMaterials: [] as Material[],
-  items: [] as Placed[],
+  items: sampleItems,
+  sample: true,
+  stash: null as Placed[] | null,
   selection: null as Selection,
   dragging: false,
   planOpen: false,
@@ -107,7 +115,16 @@ export const useRoom = create<State>((set, get) => ({
     }),
   setPhotoReport: (photoReport) => set({ photoReport }),
   setDims: (d) => {
-    set((s) => ({ dims: { ...s.dims, ...d } }));
+    set((s) => {
+      const dims = { ...s.dims, ...d };
+      // a room you draw yourself starts empty; in the ready-made shapes the furniture follows the walls
+      if (d.points && s.sample) return { dims, items: [], walls: {}, sample: false, stash: null };
+      return {
+        dims,
+        items: s.sample && !s.stash ? sampleFor(dims) : fitItems(s.items, s.dims, dims),
+        stash: s.stash && (s.sample ? sampleFor(dims) : fitItems(s.stash, s.dims, dims)),
+      };
+    });
     const n = get().dims;
     if (d.shape) get().pushLog("shape", "Forma camerei: {shape}", { shape: SHAPES[n.shape] });
     if (d.width || d.depth || d.cut || d.points) get().pushLog("dims", "Dimensiuni: {w} × {d} cm", { w: n.width, d: n.depth });
@@ -169,10 +186,10 @@ export const useRoom = create<State>((set, get) => ({
       }
       const text = c.mount === "wall" ? "Ai adăugat pe perete: {name}" : c.mount === "ceiling" ? "Ai adăugat pe tavan: {name}" : "Ai adăugat în cameră: {name}";
       const log = [...s.log, { t: Date.now(), key: `add:${id}`, text, vars: { name: c.name } }];
-      return { items: [...s.items, item], selection: { kind: "item", id }, log };
+      return { items: [...s.items, item], sample: false, stash: null, selection: { kind: "item", id }, log };
     }),
   updateItem: (id, p) => {
-    set((s) => ({ items: s.items.map((i) => (i.id === id ? { ...i, ...p } : i)) }));
+    set((s) => ({ sample: false, items: s.items.map((i) => (i.id === id ? { ...i, ...p } : i)) }));
     if (p.color) {
       const it = get().items.find((i) => i.id === id);
       if (it) get().pushLog(`color:${id}`, "{name}: alt finisaj", { name: getProduct(it.type).name });
@@ -180,12 +197,20 @@ export const useRoom = create<State>((set, get) => ({
   },
   removeItem: (id) => {
     const it = get().items.find((i) => i.id === id);
-    set((s) => ({ items: s.items.filter((i) => i.id !== id), selection: null }));
+    set((s) => ({ items: s.items.filter((i) => i.id !== id), sample: false, selection: null }));
     if (it) get().pushLog(`remove:${id}`, "Ai scos: {name}", { name: getProduct(it.type).name });
   },
   select: (selection) => set({ selection }),
   setDragging: (dragging) => set({ dragging }),
-  reset: () => set({ ...initial, log: [{ t: Date.now(), key: "reset", text: "Ai pornit de la o cameră goală" }] }),
+  emptyRoom: () => {
+    set((s) => ({ stash: s.items, items: [], selection: null }));
+    get().pushLog("empty", "Ai golit camera");
+  },
+  refill: () => {
+    // back to exactly what was there, at the size the room has now
+    set((s) => ({ items: s.stash ?? sampleFor(s.dims), sample: s.stash ? s.sample : true, stash: null, selection: null }));
+    get().pushLog("empty", "Ai adus mobilierul înapoi");
+  },
 }));
 
 export function useAllMaterials() {
@@ -200,7 +225,7 @@ export function wallFinish(s: { walls: Record<string, Partial<WallFinish>>; defa
 
 /* ---- switching the language reloads the page, so the room waits in the tab's own storage ---- */
 const KEEP = "atelier90-room";
-const KEPT = ["dims", "defaultPaint", "walls", "floor", "grout", "customMaterials", "items", "log"] as const;
+const KEPT = ["dims", "defaultPaint", "walls", "floor", "grout", "customMaterials", "items", "sample", "stash", "log"] as const;
 
 export function keepRoom() {
   const s = useRoom.getState();

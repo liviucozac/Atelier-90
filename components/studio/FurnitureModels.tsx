@@ -5,6 +5,7 @@
 // Units: metres. Floor items: origin = centre of footprint on the floor, front faces +z.
 // Ceiling items: origin = attachment point, hang down. Wall items: origin = centre of back face, front +z.
 
+import { RoundedBox } from "@react-three/drei";
 import type { FurnitureType } from "@/lib/catalog";
 
 type V3 = [number, number, number];
@@ -15,6 +16,15 @@ function B({ s, p, c, r = 0.55, m = 0 }: { s: V3; p: V3; c: string; r?: number; 
       <boxGeometry args={s} />
       <meshStandardMaterial color={c} roughness={r} metalness={m} />
     </mesh>
+  );
+}
+
+/** Upholstery: a box with soft edges. */
+function Soft({ s, p, c, e = 0.05, rot }: { s: V3; p: V3; c: string; e?: number; rot?: V3 }) {
+  return (
+    <RoundedBox args={s} radius={Math.min(e, Math.min(...s) / 2 - 0.001)} smoothness={4} position={p} rotation={rot} castShadow receiveShadow>
+      <meshStandardMaterial color={c} roughness={0.95} />
+    </RoundedBox>
   );
 }
 
@@ -55,13 +65,22 @@ function Sofa({ c }: { c: string }) {
   const W = 2.2, D = 0.92;
   return (
     <group>
-      <B s={[W, 0.12, D]} p={[0, 0.1, 0]} c="#2f2a25" />
-      <B s={[W - 0.3, 0.2, D - 0.2]} p={[0, 0.26, 0.08]} c={c} r={0.9} />
-      <B s={[W, 0.5, 0.2]} p={[0, 0.41, -D / 2 + 0.1]} c={c} r={0.9} />
-      <B s={[0.16, 0.45, D]} p={[-W / 2 + 0.08, 0.38, 0]} c={c} r={0.9} />
-      <B s={[0.16, 0.45, D]} p={[W / 2 - 0.08, 0.38, 0]} c={c} r={0.9} />
-      <B s={[0.45, 0.35, 0.12]} p={[-0.6, 0.55, -0.22]} c="#f2ece1" r={0.95} />
-      <B s={[0.45, 0.35, 0.12]} p={[0.6, 0.55, -0.22]} c="#e2b74f" r={0.95} />
+      {[[-1, -0.36], [1, -0.36], [-1, 0.36], [1, 0.36]].map(([x, z], i) => (
+        <B key={i} s={[0.05, 0.12, 0.05]} p={[x, 0.06, z]} c="#7a5a3e" />
+      ))}
+      <Soft s={[W - 0.04, 0.2, D - 0.04]} p={[0, 0.21, 0]} c={c} e={0.04} />
+      <Soft s={[W, 0.62, 0.2]} p={[0, 0.5, -D / 2 + 0.1]} c={c} e={0.08} />
+      {[-1, 1].map((k) => (
+        <Soft key={k} s={[0.19, 0.46, D]} p={[k * (W / 2 - 0.095), 0.35, 0]} c={c} e={0.08} />
+      ))}
+      {[-1, 0, 1].map((k) => (
+        <group key={k}>
+          <Soft s={[0.6, 0.17, 0.68]} p={[k * 0.605, 0.38, 0.1]} c={c} e={0.06} />
+          <Soft s={[0.58, 0.38, 0.17]} p={[k * 0.605, 0.62, -0.21]} c={c} e={0.07} rot={[-0.16, 0, 0]} />
+        </group>
+      ))}
+      <Soft s={[0.44, 0.44, 0.13]} p={[-0.72, 0.64, -0.05]} c="#f2ece1" e={0.06} rot={[-0.3, 0.2, 0.1]} />
+      <Soft s={[0.44, 0.44, 0.13]} p={[0.74, 0.64, -0.05]} c="#e2b74f" e={0.06} rot={[-0.3, -0.2, -0.08]} />
     </group>
   );
 }
@@ -69,13 +88,18 @@ function Sofa({ c }: { c: string }) {
 function Armchair({ c }: { c: string }) {
   return (
     <group>
-      {[[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]].map(([x, z], i) => (
-        <B key={i} s={[0.04, 0.16, 0.04]} p={[x, 0.08, z]} c="#2f2a25" />
+      {[[-0.31, -0.31], [0.31, -0.31], [-0.31, 0.31], [0.31, 0.31]].map(([x, z], i) => (
+        <mesh key={i} position={[x, 0.09, z]} castShadow>
+          <cylinderGeometry args={[0.022, 0.014, 0.18, 12]} />
+          <meshStandardMaterial color="#7a5a3e" roughness={0.6} />
+        </mesh>
       ))}
-      <B s={[0.82, 0.2, 0.82]} p={[0, 0.26, 0]} c={c} r={0.9} />
-      <B s={[0.82, 0.5, 0.16]} p={[0, 0.6, -0.33]} c={c} r={0.9} />
-      <B s={[0.12, 0.3, 0.82]} p={[-0.35, 0.5, 0]} c={c} r={0.9} />
-      <B s={[0.12, 0.3, 0.82]} p={[0.35, 0.5, 0]} c={c} r={0.9} />
+      <Soft s={[0.8, 0.18, 0.8]} p={[0, 0.27, 0]} c={c} e={0.07} />
+      <Soft s={[0.8, 0.6, 0.18]} p={[0, 0.56, -0.31]} c={c} e={0.085} rot={[-0.08, 0, 0]} />
+      {[-1, 1].map((k) => (
+        <Soft key={k} s={[0.15, 0.34, 0.76]} p={[k * 0.335, 0.44, 0.02]} c={c} e={0.07} />
+      ))}
+      <Soft s={[0.52, 0.16, 0.6]} p={[0, 0.42, 0.06]} c={c} e={0.07} />
     </group>
   );
 }
@@ -115,6 +139,32 @@ function Table({ c }: { c: string }) {
   );
 }
 
+function CoffeeTable({ c }: { c: string }) {
+  return (
+    <group>
+      <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.4, 0.39, 0.035, 48]} />
+        <meshStandardMaterial color={c} roughness={0.45} />
+      </mesh>
+      {[0, 1, 2].map((i) => {
+        const a = (i / 3) * Math.PI * 2 + 0.5;
+        return (
+          <mesh key={i} position={[Math.sin(a) * 0.26, 0.175, Math.cos(a) * 0.26]} castShadow>
+            <cylinderGeometry args={[0.022, 0.015, 0.35, 12]} />
+            <meshStandardMaterial color={c} roughness={0.5} />
+          </mesh>
+        );
+      })}
+      <B s={[0.24, 0.025, 0.17]} p={[-0.08, 0.391, 0.05]} c="#2f4a5a" r={0.8} />
+      <B s={[0.2, 0.022, 0.15]} p={[-0.07, 0.414, 0.05]} c="#f2ece1" r={0.8} />
+      <mesh position={[0.17, 0.425, -0.08]} castShadow>
+        <cylinderGeometry args={[0.04, 0.032, 0.09, 24]} />
+        <meshStandardMaterial color="#e9e2d6" roughness={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
 function Lamp({ c }: { c: string }) {
   return (
     <group>
@@ -130,7 +180,7 @@ function Lamp({ c }: { c: string }) {
         <cylinderGeometry args={[0.12, 0.2, 0.28, 32, 1, true]} />
         <meshStandardMaterial color="#f1e6cf" emissive="#ffd9a0" emissiveIntensity={0.5} side={2} />
       </mesh>
-      <pointLight position={[0, 1.45, 0]} intensity={0.8} distance={3.5} color="#ffd9a0" />
+      <pointLight position={[0, 1.45, 0]} intensity={0.6} distance={4.5} color="#ffd9a0" />
     </group>
   );
 }
@@ -138,21 +188,28 @@ function Lamp({ c }: { c: string }) {
 function Plant({ c }: { c: string }) {
   return (
     <group>
-      <mesh position={[0, 0.2, 0]} castShadow>
-        <cylinderGeometry args={[0.17, 0.13, 0.4, 24]} />
-        <meshStandardMaterial color={c} roughness={0.8} />
+      <mesh position={[0, 0.18, 0]} castShadow>
+        <cylinderGeometry args={[0.18, 0.13, 0.36, 32]} />
+        <meshStandardMaterial color={c} roughness={0.7} />
       </mesh>
-      {[
-        [0, 0.75, 0, 0.22],
-        [0.1, 0.95, 0.05, 0.16],
-        [-0.1, 1.0, -0.04, 0.15],
-        [0.05, 0.6, -0.1, 0.17],
-      ].map(([x, y, z, r], i) => (
-        <mesh key={i} position={[x, y, z]} castShadow>
-          <icosahedronGeometry args={[r, 0]} />
-          <meshStandardMaterial color={i % 2 ? "#5f7a4f" : "#6f8b5c"} roughness={0.9} flatShading />
-        </mesh>
-      ))}
+      <mesh position={[0, 0.355, 0]}>
+        <cylinderGeometry args={[0.165, 0.165, 0.02, 32]} />
+        <meshStandardMaterial color="#3a2a1e" roughness={1} />
+      </mesh>
+      {Array.from({ length: 13 }).map((_, i) => {
+        // long leaves in a spiral, the inner ones stand up, the outer ones lean out
+        const lean = 0.12 + (i / 12) * 0.75, L = 0.42 - (i / 12) * 0.1;
+        return (
+          <group key={i} position={[0, 0.36 + (12 - i) * 0.012, 0]} rotation={[0, i * 2.4, 0]}>
+            <group rotation={[lean, 0, 0]}>
+              <mesh position={[0, L, 0]} scale={[0.09, L, 0.016]} castShadow>
+                <sphereGeometry args={[1, 16, 12]} />
+                <meshStandardMaterial color={["#55734a", "#6b8a58", "#4a6642"][i % 3]} roughness={0.6} />
+              </mesh>
+            </group>
+          </group>
+        );
+      })}
     </group>
   );
 }
@@ -251,7 +308,7 @@ function PendantGlobe({ c }: { c: string }) {
         <cylinderGeometry args={[0.035, 0.05, 0.05, 20]} />
         <meshStandardMaterial color={c} metalness={0.7} roughness={0.3} />
       </mesh>
-      <pointLight position={[0, -0.8, 0]} intensity={1.1} distance={4} color="#ffd9a0" />
+      <pointLight position={[0, -0.8, 0]} intensity={1.9} distance={6.5} color="#ffd9a0" />
     </group>
   );
 }
@@ -336,7 +393,7 @@ function Sconce({ c }: { c: string }) {
         <cylinderGeometry args={[0.05, 0.075, 0.12, 24, 1, true]} />
         <meshStandardMaterial color="#f1e6cf" emissive="#ffd9a0" emissiveIntensity={0.6} side={2} />
       </mesh>
-      <pointLight position={[0, 0.02, 0.15]} intensity={0.5} distance={2.2} color="#ffd9a0" />
+      <pointLight position={[0, 0.02, 0.22]} intensity={0.16} distance={2.6} color="#ffd9a0" />
     </group>
   );
 }
@@ -349,6 +406,7 @@ export function FurnitureModel({ type, color }: { type: FurnitureType; color: st
     case "bed": return <Bed c={color} />;
     case "nightstand": return <Nightstand c={color} />;
     case "table": return <Table c={color} />;
+    case "coffee-table": return <CoffeeTable c={color} />;
     case "lamp": return <Lamp c={color} />;
     case "plant": return <Plant c={color} />;
     case "rug": return <Rug c={color} />;
