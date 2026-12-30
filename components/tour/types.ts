@@ -40,4 +40,8 @@ export type Step = {
   play?: (h: Hands) => Promise<void>;
 };
 
-export type Plan = { id: string; hello: { title: Say; text: Say }; bye: Say; contact: Say; steps: Step[] };
+export type Plan = {
+  id: string;
+  /** up to this width, in pixels, the site shows everything in one column */
+  oneColumn: number;
+  hello: { title: Say; text: Say }; bye: Say; contact: Say; steps: Step[] };

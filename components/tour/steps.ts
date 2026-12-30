@@ -9,6 +9,7 @@ const studio = async (h: Hands) => { await h.press('main a[href$="/studio"]'); a
 
 export const PLAN: Plan = {
   id: "atelier90",
+  oneColumn: 1023,
   hello: {
     title: { en: "Welcome to Atelier 90°", ro: "Bine ai venit la Atelier 90°" },
     text: { en: "This is a concept for an interior renovation company, where customers build their own room in 3D. Shall I show you how it works? It takes about two minutes.", ro: "E un concept pentru o firmă de amenajări interioare, unde clienții își construiesc singuri camera în 3D. Îți arăt cum funcționează? Durează cam două minute." },

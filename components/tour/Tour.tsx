@@ -28,7 +28,8 @@ class Left extends Error {}
 const path = () => location.pathname.replace(/^\/(en|ro)(?=\/|$)/, "") || "/";
 const frame = () => new Promise((r) => requestAnimationFrame(r));
 const seen = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)].find((e) => e.getClientRects().length);
-const isPhone = () => innerWidth < 700;
+/** One column, as on a phone or a tablet: the parts stand one under the other. */
+const isPhone = () => innerWidth <= PLAN.oneColumn;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (k: number) => k * k * (3 - 2 * k);
 
@@ -136,7 +137,7 @@ function spot(holes: Box[], w: number, h: number, step?: Step | null): Box {
   const W = document.documentElement.clientWidth, H = innerHeight;
   const inside = (x: number, y: number): Box => ({ x: Math.max(EDGE, Math.min(W - w - EDGE, x)), y: Math.max(EDGE, Math.min(H - h - EDGE, y)), w, h });
   if (!holes.length) return inside((W - w) / 2, (H - h) / 2);
-  if (isPhone()) return inside(0, step?.high ? 0 : H);
+  if (isPhone()) return inside((W - w) / 2, step?.high ? 0 : H);
   if (step?.corner) return inside(step.corner[1] === "l" ? 0 : W, step.corner[0] === "t" ? 0 : H);
   const tries = [
     ...holes.flatMap((b) => [inside(b.x + b.w + GAP, b.y), inside(b.x - w - GAP, b.y), inside(b.x, b.y + b.h + GAP), inside(b.x, b.y - h - GAP), inside(b.x + b.w + GAP, b.y + b.h - h), inside(b.x - w - GAP, b.y + b.h - h)]),
