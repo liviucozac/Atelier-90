@@ -53,7 +53,7 @@ export default function Oferta() {
       </Reveal>
 
       <div className="mt-6 grid lg:grid-cols-[1.3fr_1fr] gap-4 items-start">
-        <div className="space-y-3">
+        <div id="quote-works" className="space-y-3">
           {works.map((w, i) => {
             const on = sel[w.id] != null;
             return (
@@ -96,7 +96,7 @@ export default function Oferta() {
         </div>
 
         <div className="lg:sticky lg:top-28 space-y-5">
-          <div className="rounded-[2rem] bg-night text-day p-8 ring-1 ring-line">
+          <div id="quote-total" className="rounded-[2rem] bg-night text-day p-8 ring-1 ring-line">
             <p className="text-xs uppercase tracking-[0.2em] text-day/50">{t("Estimare manoperă")}</p>
             <motion.p key={`${total.a}-${total.b}`} initial={{ opacity: 0.4, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 font-display text-4xl md:text-5xl leading-tight">
               {total.b === 0 ? "—" : `${t(lei(total.a))} – ${t(lei(total.b))}`}

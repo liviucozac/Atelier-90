@@ -188,6 +188,7 @@ export const EN: Record<string, string> = {
 
   /* ---------- studio: 3D room ---------- */
   "Se construiește camera…": "Building the room…",
+  "Dispozitivul acesta nu poate afișa camera în 3D. Dimensiunile, finisajele și costul funcționează în continuare.": "This device can’t show the room in 3D. The sizes, finishes and cost still work.",
   "Camera": "Room",
   "Finisaje": "Finishes",
   "Obiecte": "Objects",

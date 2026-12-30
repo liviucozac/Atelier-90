@@ -41,6 +41,7 @@ export default async function Home({ params }: { params: Promise<{ lang: Lang }>
           <BeforeAfter
             initial={46}
             sweep
+            id="compare"
             className="aspect-[4/3] rounded-[2rem] shadow-2xl shadow-graphite/20"
             before={<Photo name="living-before" alt={t("Living înainte de renovare")} first night sizes="(min-width: 1024px) 50vw, 100vw" />}
             after={<Photo name="living-after" alt={t("Același living, după renovare")} first night sizes="(min-width: 1024px) 50vw, 100vw" />}

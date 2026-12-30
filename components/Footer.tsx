@@ -1,6 +1,7 @@
 "use client";
 
 import { Link, useT } from "@/components/Lang";
+import { TourLink } from "@/components/tour/Tour";
 import Logo from "./brand/Logo";
 
 export default function Footer() {
@@ -33,6 +34,7 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} {t("Atelier 90° · Amenajări interioare")}</p>
           <p>
             {t("Atelier 90° este un concept. Firma și proiectele sunt fictive.")} {t("Realizat de")} <span className="text-day/80">LCDev</span>
+            {" · "}<TourLink lang={t.lang} className="text-day/80 underline underline-offset-4 hover:text-day" />
           </p>
         </div>
       </div>

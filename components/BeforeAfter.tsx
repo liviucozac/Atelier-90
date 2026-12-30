@@ -11,6 +11,7 @@ export default function BeforeAfter({
   className = "",
   initial = 50,
   sweep = false,
+  id,
 }: {
   before: React.ReactNode;
   after: React.ReactNode;
@@ -18,6 +19,7 @@ export default function BeforeAfter({
   initial?: number;
   /** opens on "before" and slides to its place once, to show that it moves */
   sweep?: boolean;
+  id?: string;
 }) {
   const t = useT();
   const [v, setV] = useState(sweep ? 100 : initial);
@@ -29,7 +31,7 @@ export default function BeforeAfter({
     return () => intro.current?.stop();
   }, [sweep, initial]);
   return (
-    <div className={`relative overflow-hidden select-none ${className}`}>
+    <div id={id} className={`relative overflow-hidden select-none ${className}`}>
       <div className="absolute inset-0">{after}</div>
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - v}% 0 0)` }}>
         {before}

@@ -25,7 +25,7 @@ export default function Studio() {
           <h1 className="mt-3 font-display text-4xl md:text-6xl leading-tight">{t("Configurator de interior")}</h1>
         </motion.div>
 
-        <div className="flex rounded-full bg-surface p-1.5 shadow-lg shadow-ink/5 self-start md:self-auto">
+        <div id="studio-modes" className="flex rounded-full bg-surface p-1.5 shadow-lg shadow-ink/5 self-start md:self-auto">
           {([
             ["build", "Construiește camera", "Construiește"],
             ["photo", "Pornește de la o poză ✦ AI", "Din poză ✦ AI"],
@@ -41,7 +41,7 @@ export default function Studio() {
       {/* both modes stay mounted, so switching never loses the room or the photo */}
       <div className="mt-4">
         <motion.div animate={mode === "build" ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }} transition={{ duration: 0.35 }} className={mode === "build" ? "" : "hidden"}>
-          <RoomBuilder />
+          <RoomBuilder active={mode === "build"} />
         </motion.div>
         <motion.div animate={mode === "photo" ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }} transition={{ duration: 0.35 }} className={mode === "photo" ? "" : "hidden"}>
           <PhotoMode onOpen3D={() => setMode("build")} />

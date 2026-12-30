@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/manrope";
 import "../globals.css";
+import "../tour.css";
 import { LangProvider } from "@/components/Lang";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import { Tour } from "@/components/tour/Tour";
 import { isLang, LANGS, translator } from "@/lib/i18n";
 import { LIGHT_SCRIPT } from "@/lib/light";
 
@@ -37,6 +39,7 @@ export default async function RootLayout({ params, children }: Props) {
           <Nav />
           <main className="flex-1">{children}</main>
           <Footer />
+          <Tour lang={lang} />
         </LangProvider>
       </body>
     </html>

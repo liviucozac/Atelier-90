@@ -37,6 +37,6 @@ function set(level,save){
   dispatchEvent(new CustomEvent("light",{detail:now}));
 }
 window.__light={get:function(){return now},set:set};
-var s=null;try{s=localStorage.getItem(K)}catch(e){}
+var q=/[?&]light=([\\d.]+)/.exec(location.search),s=null;try{s=q?q[1]:localStorage.getItem(K)}catch(e){}
 set(s!==null&&s!==""&&isFinite(s)?+s:matchMedia("(prefers-color-scheme:dark)").matches?0:1);
 })()`;

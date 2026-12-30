@@ -393,7 +393,8 @@ function Daylight() {
   );
 }
 
-export default function Scene() {
+/** `active` is false while the photo tool is on screen: the room stops drawing, so it does not use the graphics card for nothing. */
+export default function Scene({ active }: { active: boolean }) {
   const dragging = useRoom((s) => s.dragging);
   const dims = useRoom((s) => s.dims);
   const narrow = typeof window !== "undefined" && window.innerWidth < 640;
@@ -402,6 +403,7 @@ export default function Scene() {
   return (
     <Canvas
       shadows
+      frameloop={active ? "always" : "never"}
       dpr={[1, 2]}
       camera={{ position: [span * 0.9, span * 1.1, span * 1.25], fov: 42 }}
       gl={{ preserveDrawingBuffer: true, antialias: true }}

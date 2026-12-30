@@ -2,7 +2,7 @@
 
 import { useT } from "@/components/Lang";
 import dynamic from "next/dynamic";
-import { useMemo, useRef, useState } from "react";
+import { Component, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAllMaterials, useRoom, wallFinish } from "@/lib/store";
 import { buildRoom, polygonArea, presetOutline, shapeInfo, type ShapeKind } from "@/lib/shapes";
@@ -27,6 +27,17 @@ function Loading() {
 }
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false, loading: () => <Loading /> });
+
+/** Shown when the browser cannot draw in 3D (old devices, or 3D graphics turned off). The rest of the Studio still works. */
+function NoScene() {
+  const t = useT();
+  return <p data-no3d className="grid h-full place-content-center px-8 text-center text-muted">{t("Dispozitivul acesta nu poate afișa camera în 3D. Dimensiunile, finisajele și costul funcționează în continuare.")}</p>;
+}
+class SafeScene extends Component<{ active: boolean }, { broken: boolean }> {
+  state = { broken: false };
+  static getDerivedStateFromError() { return { broken: true }; }
+  render() { return this.state.broken ? <NoScene /> : <Scene active={this.props.active} />; }
+}
 
 type Tab = "camera" | "finisaje" | "obiecte" | "cost";
 type PresetKind = Exclude<ShapeKind, "custom">;
@@ -68,6 +79,7 @@ function Swatches({ value, onPick }: { value: string; onPick: (c: string) => voi
             whileHover={{ scale: 1.12 }}
             whileTap={{ scale: 0.9 }}
             title={t(c.name)}
+            data-paint={c.hex}
             onClick={() => onPick(c.hex)}
             className={`aspect-square rounded-full border-2 shadow-sm ${value.toLowerCase() === c.hex ? "border-graphite ring-2 ring-brick/40" : "border-white"}`}
             style={{ background: c.hex }}
@@ -92,6 +104,7 @@ function MaterialGrid({ list, value, onPick, grout }: { list: Material[]; value?
       {list.map((m) => (
         <button
           key={m.id}
+          data-finish={m.id}
           onClick={() => onPick(m.id)}
           className={`flex items-center gap-2 rounded-xl border-2 p-1.5 text-left transition ${value === m.id ? "border-brick bg-brick/5" : "border-transparent bg-lime hover:bg-stone"}`}
         >
@@ -193,7 +206,7 @@ function CustomTile({ onDone }: { onDone: (m: Material) => void }) {
 
 /* ---------- main ---------- */
 
-export default function RoomBuilder() {
+export default function RoomBuilder({ active = true }: { active?: boolean }) {
   const t = useT();
   const [tab, setTab] = useState<Tab>("camera");
   const [sendOpen, setSendOpen] = useState(false);
@@ -270,7 +283,7 @@ export default function RoomBuilder() {
     <div className="grid lg:grid-cols-[1fr_390px] gap-5">
       {/* 3D viewport */}
       <div ref={wrap} id="studio-3d" className="relative rounded-[1.75rem] overflow-hidden bg-stone h-[62vh] lg:h-[76vh] min-h-[420px] shadow-xl shadow-graphite/10">
-        <Scene />
+        <SafeScene active={active} />
 
         <div className="absolute top-4 left-4 right-4 flex flex-wrap gap-2 pointer-events-none">
           <span className="rounded-full bg-surface/90 backdrop-blur px-3 py-1.5 text-xs font-medium">
@@ -385,7 +398,7 @@ export default function RoomBuilder() {
       </div>
 
       {/* side panel */}
-      <div className="rounded-[1.75rem] bg-surface p-5 shadow-xl shadow-graphite/5 lg:h-[76vh] lg:overflow-y-auto">
+      <div id="studio-panel" className="rounded-[1.75rem] bg-surface p-5 shadow-xl shadow-graphite/5 lg:h-[76vh] lg:overflow-y-auto">
         <div className="flex rounded-full bg-lime p-1">
           {tabs.map(([k, l]) => (
             <button key={k} onClick={() => setTab(k)} className={`relative flex-1 rounded-full py-2 text-sm font-medium ${tab === k ? "text-lime" : "text-graphite/70"}`}>
@@ -495,6 +508,7 @@ export default function RoomBuilder() {
                       {catalog.filter((c) => c.group === g).map((c) => (
                         <motion.button
                           key={c.type}
+                          data-add={c.type}
                           whileTap={{ scale: 0.97 }}
                           onClick={() => s.addItem(c.type)}
                           className="group w-full flex items-center gap-3 rounded-2xl bg-lime hover:bg-stone px-3 py-2.5 text-left transition-colors"

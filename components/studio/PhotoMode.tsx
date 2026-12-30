@@ -537,7 +537,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
   const box = selected && boxOf(selected, demo, f);
 
   return (
-    <div className="grid lg:grid-cols-[1fr_390px] gap-5">
+    <div id="studio-photo" className="grid lg:grid-cols-[1fr_390px] gap-5">
       {/* picture: stays in sight while you go through the panel (upright photos would cover a phone) */}
       <div className={`self-start z-10 lg:sticky lg:top-24 ${W > H ? "sticky top-[4.5rem]" : ""}`}>
         <div ref={frame} className="relative rounded-[1.75rem] overflow-hidden bg-stone shadow-xl shadow-graphite/10">
@@ -651,7 +651,7 @@ export default function PhotoMode({ onOpen3D }: { onOpen3D: () => void }) {
 
         <div>
           <p className="text-xs uppercase tracking-[0.15em] text-muted">{t(whole ? "2 · Golește camera cu AI" : "2 · Elimină obiecte")}</p>
-          {whole && <motion.button whileTap={{ scale: 0.98 }} disabled={busy >= 0} onClick={() => runAI("empty")} className="btn-primary w-full mt-3 !py-3 disabled:opacity-50">
+          {whole && <motion.button whileTap={{ scale: 0.98 }} disabled={busy >= 0} data-empty onClick={() => runAI("empty")} className="btn-primary w-full mt-3 !py-3 disabled:opacity-50">
             ✦ {t("Golește tot")}
           </motion.button>}
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -859,7 +859,7 @@ function CompareView({ before, after, regions }: { before: Pic; after: Pic; regi
       </div>
       <span className="absolute top-4 left-4 rounded-full bg-graphite/80 text-lime text-xs px-3 py-1">{t("Înainte")}</span>
       <span className="absolute top-4 right-4 rounded-full bg-surface/90 text-xs px-3 py-1">{t("După")}</span>
-      <input type="range" min={0} max={100} value={v} onChange={(e) => setV(+e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" aria-label={t("Compară")} />
+      <input data-compare type="range" min={0} max={100} value={v} onChange={(e) => setV(+e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize" aria-label={t("Compară")} />
     </div>
   );
 }
